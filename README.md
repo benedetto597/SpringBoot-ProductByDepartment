@@ -1,5 +1,5 @@
 <div align="center">
-    <img src="https://www.armadilloamarillo.com/wp-content/uploads/spring-boot-ok.png" width=400px"> </img> 
+    <img src="https://juanmanuellopezduran.wordpress.com/wp-content/uploads/2020/06/spring-boot-ok.png?w=600" width=400px"> </img> 
     
 <!-- Encabezado -->
 ## Prueba técnica | Productos por departamento
