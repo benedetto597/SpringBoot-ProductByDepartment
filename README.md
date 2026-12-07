@@ -1,187 +1,259 @@
-<div align="center">
-    <img src="https://www.armadilloamarillo.com/wp-content/uploads/spring-boot-ok.png" width=400px"> </img> 
-    
-<!-- Encabezado -->
-## Prueba técnica | Productos por departamento
-## Junio 2022
-### Autor 
+# Spring Boot Products by Department
 
+![Java](https://img.shields.io/badge/Java-8-orange)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-2.7.1-6DB33F)
+![MySQL](https://img.shields.io/badge/MySQL-5.7-4479A1)
+![Vue.js](https://img.shields.io/badge/Vue.js-2.5-4FC08D)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-| Nombre | Correo |
-|:---:|:---:|
-| Edgar Josué Benedetto Godoy | [Gmail](mailto:ejbg597@gmail.com) |
+A layered full-stack web application for managing a department store catalog of **categories**, **products**, and **users**. Built with a **Spring Boot REST API**, **Spring Security JWT cookies**, **Spring Data JPA**, and **MySQL**, paired with **Thymeleaf** views powered by **Vue 2**, **Axios**, and **Bootstrap 4**.
 
+> Technical assessment (June 2022) — built individually to demonstrate layered Java backend architecture, relational modeling, encrypted authentication, and AJAX-driven CRUD interfaces. Originally deployed to Heroku with ClearDB MySQL; the live demo is offline since Heroku discontinued its free tier in November 2022.
 
-</div>
-<!-- en-summary -->
-> **In English.** Technical assessment (June 2022): a products-by-department store in Java Spring Boot, built to the brief below (layered architecture, login with encrypted passwords, category and product maintenance, JSON endpoints consumed with Ajax). Code: REST controllers (`AuthApi`, `RestApi`), Spring Security configuration, JPA repositories, MySQL through Docker Compose, and a Vue + Vuetify frontend in `frontend/`. The brief and setup notes below are in Spanish. The Heroku demo is offline because Heroku ended its free tier in November 2022.
+## Overview
 
-_____
-_____
+The application implements the core back-office modules for a products-by-department store:
 
-## Proyecto de Sitio Web para una Tienda de productos por Departamento 
-### Instrucciones Generales
-* El proyecto debe realizarlo de forma individual sin la colaboración de otra persona. 
-* Podrá utilizar Bases de Datos relacionales (MySQL, Postgress) 
-* Podra utilizar el servidor de aplicaciones de su preferencia (nginx, IIS, Tomcat, Apache, ...) 
-* Se deberá programar la solución en lenguaje java (SpringBoot).
-* Para el desarrollo del frontEnd(interfaces) es requerido que desarrolle funciones, clases o código en JavaScript, por ejemplo para despliegue de mensajes, validaciones de campos y llamados Ajax. 
-* Deberá desarrollar al menos un servicio web que por medio de Ajax lo pueda invocar y obtener información en json para el despliegue de datos correspondiente. 
-* La interfaz del sitio debe ser visualmente atractiva, puede utilizar bootstrap. 
-* Debe de trabajar el proyecto en capas (Interfaz, lógica y acceso a los datos) 
-### Detalles del proyecto
-Debe diseñar una base de datos que contenga las siguientes tablas: 
-  1. Usuario
-  2. Categoría de Productos (debe haber eliminación en cascada de productos) 
-  3. Productos 
+- **Account authentication**: self-service user registration with BCrypt password hashing, role assignment (`ROLE_USER`, `ROLE_MODERATOR`, `ROLE_ADMIN`), and stateless JWT sign-in/sign-out via `HttpOnly` cookies.
+- **Category management**: create, list, edit, and delete product departments.
+- **Product catalog**: create, update, inspect, and delete products linked to a category, with client-side filtering by category and live search by product description.
+- **User management**: administrative table and collapsible form for managing user records via AJAX.
 
-Debe diseñar un sitio web que contenga los siguientes módulos: 
-   1. Pantalla de Login 
-   2. Mantenimiento de Categorías 
-   3. Mantenimiento de Productos 
-   
-- Para el Login, deberá poder crearse el usuario si es primer ingreso y guardar la contraseña encriptada en la base de datos.
-- Para el mantenimiento de productos se deberá hacer una lista de los mismos por categoría. Debe haber una búsqueda de productos por el campo de descripción. 
-- De la lista debe tener una opción para mostrar el detalle de un producto, incluyendo una imagen del mismo.
-- Las imágenes se deben de almacenar en un directorio y en la base de datos solo almacenar la ruta de la misma. 
-______
-### Repositorio Github | Ramas
-Para el repositorio de fuentes debe crear un proyecto público en GitHub, donde deberán de quedar las diferentes etapas de la evolución del proyecto identificadas por branch. 
-<div align="center">
-    <img src="https://1v5ymx3zt3y73fq5gy23rtnc-wpengine.netdna-ssl.com/wp-content/uploads/2021/03/git-flow-4.svg" width=400px"> </img> 
-</div>
+The codebase follows a classic layered Spring architecture (web views & REST controllers → security filter chain → service layer → JPA repositories → MySQL) and ships with a Docker Compose setup and SQL dump (`backup.sql`) for local reproduction.
 
-* **Main Branch** 
-  * El propósito de la rama principal en el flujo de trabajo de Git es contener código listo para producción que se pueda publicar. 
-  * En el flujo de Git, la rama principal se crea al comienzo de un proyecto y se mantiene durante todo el proceso de desarrollo. La rama se puede etiquetar en varias confirmaciones para indicar diferentes versiones o versiones del código, y otras ramas se fusionarán con la rama principal después de que hayan sido suficientemente examinadas y probadas.
-* **Develop Branch**
-  * La rama de desarrollo se crea al comienzo de un proyecto y se mantiene durante todo el proceso de desarrollo, y contiene código de preproducción con funciones recientemente desarrolladas que están en proceso de prueba. Las funciones recién creadas deben basarse en la rama de desarrollo y luego volver a fusionarse cuando estén listas para la prueba.
-* Supporting Branches
-  * Al desarrollar con el flujo de Git, hay tres tipos de ramas de soporte con diferentes propósitos: función (Feature), lanzamiento (Release) y revisión (HotFix).
-* Feature Branch: 
-  * La rama de características es el tipo de rama más común en el flujo de trabajo de flujo de Git. 
-  * Se utiliza al agregar nuevas características a su código. 
-  * Cuando trabaje en una nueva función, iniciará una rama de función a partir de la rama de desarrollo y luego fusionará sus cambios nuevamente en la rama de desarrollo cuando la función se complete y se revise correctamente.
-* Release Branch:
-  * La rama de lanzamiento debe usarse al preparar nuevos lanzamientos de producción. 
-  * Por lo general, el trabajo que se realiza en las ramas de lanzamiento se refiere a los toques finales y errores menores específicos de la liberación de código nuevo, con código que debe abordarse por separado de la rama de desarrollo principal.
-* **Hotfix Branch**
-  * En el flujo de Git, la rama de revisión se usa para abordar rápidamente los cambios necesarios en su rama principal. 
-  * La base de la rama de revisión debe ser su rama principal y debe fusionarse con las ramas principal y de desarrollo. 
-  * La fusión de los cambios de la rama de revisión en la rama de desarrollo es fundamental para garantizar que la corrección persista la próxima vez que se publique la rama principal.
+## Features
 
-______
-## Desarrollo
-### Configuracion de desarrollo 
-1. Editor de Texto 
-   1. Visual Studio Code
-2. Extensiones
-   1. Java Managment Projects
-   2. Spring Book
-   3. Lombok Anotations
-   4. Vetur
+- **Layered Spring Boot backend**: clear separation across `controller`, `service`, `repository`, `model`, and `security` packages.
+- **Stateless JWT cookie authentication**: `AuthApi` issues HS512-signed JWTs (`io.jsonwebtoken:jjwt`) stored in an `HttpOnly` cookie scoped to `/api`, validated on incoming requests by `AuthTokenFilter`.
+- **BCrypt password encoding & role model**: passwords are hashed with `BCryptPasswordEncoder` on `/api/auth/signup`, with a many-to-many `USER`–`ROLE` mapping (`ERole`).
+- **Full CRUD REST API**: JSON endpoints in `RestApi` for products, categories, and users.
+- **Interactive web UI**: five Thymeleaf templates (`login`, `register`, `categories`, `products`, `users`) using Vue 2 and Axios for asynchronous CRUD operations, expandable product detail cards, category filtering, description search, and a Bootstrap sign-out confirmation modal.
+- **Dockerized MySQL & SQL backup**: `docker-compose.yml` spins up MySQL 5.7 with an external persistent volume, accompanied by `backup.sql` containing schema definitions and sample data.
 
-### Flujo de desarrollo
-#### Instalacion de dependencias
-1. Crear un proyecto en Spring Boot con el Spring Initializr desde VSCode (alternativa a hacerlo en [Spring Boot](https://start.spring.io/))
-2. Instalar dependencias del **backend** en el archivo pom.xml con click derecho seleccionar **Add Starter**
-  1. Spring Boot Web
-  2. Mysql Driver SQL
-  3. Spring Data JPA SQL 
-  4. Lombook
-  5. Thymeleaf
-   
-### DataBase 
-#### Configuración previa de Docker
-1. En los recursos del proyecto de java
-  ```
-  #Mysql
-  spring.datasource.username=<your-user> 
-  spring.datasource.password=<your-password>
-  spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
-  spring.datasource.url=jdbc:mysql://localhost:3306/productsApp?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
-  #JPA
-  spring.jpa.generate-ddl=false
-  spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQLDialect
-  spring.jpa.show-sql=true
-  #Table names physically
-  spring.jpa.hibernate.naming.physical-strategy=org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
-  spring.jpa.hibernate.use-new-id-generator-mappings=false
-  ```
-2. Crear el volumen externo
-  ```
-  docker volume create --name=mysql-volume
-  ```
+## Architecture
 
-#### Validar la correcta ejecucion de mysql dockerizado
+### Request flow
 
-1. Ejecutar el contenedor
-  ```
-  docker run --name mysqldb -e MYSQL_ROOT_PASSWORD=<your-password> -e MYSQL_DATABASE=productsApp -d -p 3306:3306 mysql
+```mermaid
+flowchart LR
+    FE["Web UI<br/>(Thymeleaf + Vue 2 + Axios)"] --> SEC["Spring Security Filter Chain<br/>(AuthTokenFilter + WebSecurityConfig)"]
+    SEC --> AUTH["AuthApi<br/>(/api/auth/signin, signup, signout)"]
+    SEC --> REST["RestApi<br/>(/api/auth/product, category, user)"]
+    SEC --> VIEWS["MVC Controllers<br/>(Pages, AuthPages)"]
+    AUTH --> UDS["ServUserDetail &<br/>JwtUtils / BCrypt"]
+    REST --> SVC["Service Layer<br/>(ServProduct, ServCategory, ServUser)"]
+    UDS --> REPO["Spring Data JPA<br/>(RepoUser, RepoRole)"]
+    SVC --> REPO2["Spring Data JPA<br/>(RepoProduct, RepoCategory, RepoUser)"]
+    REPO --> DB[("MySQL 5.7<br/>productsApp")]
+    REPO2 --> DB
+```
 
-  docker-compose up -d
-  ```
+| Layer | Responsibility |
+|---|---|
+| **Views (`templates/*.html`)** | Server-rendered Thymeleaf pages hydrated with Vue 2, Axios, and Bootstrap 4 for forms, tables, filtering, and modals. |
+| **Security (`security/`)** | `WebSecurityConfig` configures stateless sessions and CORS; `AuthTokenFilter` parses and validates the JWT cookie via `JwtUtils` and `ServUserDetail`; `AuthEntryPointJwt` returns JSON `401` errors. |
+| **Controllers (`controller/`)** | `Pages` and `AuthPages` serve HTML views; `AuthApi` handles sign-in, sign-up, and sign-out; `RestApi` exposes CRUD JSON endpoints. |
+| **Services (`service/`)** | `ServProduct`, `ServCategory`, and `ServUser` mediate business operations; `ServUserDetail` implements `UserDetailsService`. |
+| **Persistence (`repository/`, `model/`)** | Spring Data JPA repositories backed by Hibernate ORM and MySQL 5.7 (`PhysicalNamingStrategyStandardImpl` preserves uppercase table names). |
 
-2. Entrar al contenedor de mysql
-  ```
-  docker-compose exec mysql bash
-  ```
+### Data model
 
-3. Conectarse a mysql:
-  ```
-  mysql -h nombre_servidor -u nombre_usuario -p nombre_base_datos
+```mermaid
+erDiagram
+    CATEGORY {
+        int id PK
+        varchar name
+        varchar description
+    }
+    PRODUCT {
+        int id PK
+        varchar name
+        varchar description
+        double price
+        int quantity
+        varchar image
+        int category_id FK
+    }
+    USER {
+        int id PK
+        varchar username UK
+        varchar name
+        varchar last_name
+        varchar email UK
+        varchar password
+    }
+    ROLE {
+        int id PK
+        varchar name
+    }
+    USER_ROLES {
+        int user_id FK
+        int role_id FK
+    }
 
-  mysql -h localhost -u <your-user> -p productsApp
-  ```
+    CATEGORY ||--o{ PRODUCT : "contains"
+    USER ||--o{ USER_ROLES : "has"
+    ROLE ||--o{ USER_ROLES : "assigned to"
+```
 
+### Endpoints
 
-  * Conectarse a mysql con el usuario root y cambiar zona horaria
-  ```
-  docker exec -it ProductsApp mysql -uroot -p 
+> **Security note:** `WebSecurityConfig` currently sets `permitAll()` on `/api/auth/**`, `/`, `/register`, and `/login`, while requiring authentication on all other routes. Because `RestApi` and `AuthPages` are mapped under `/api/auth`, their routes are currently permitted by the matcher even though `AuthTokenFilter` still validates the JWT cookie and populates `SecurityContextHolder` when present.
 
-  pass: <your-password>
+| Method | Path | Controller | Auth (`WebSecurityConfig`) | Purpose |
+|---|---|---|---|---|
+| `GET` | `/` | `Pages` | Public (`permitAll`) | Render login page (`login.html`) |
+| `GET` | `/register` | `Pages` | Public (`permitAll`) | Render registration page (`register.html`) |
+| `GET` | `/api/auth/categories` | `AuthPages` | `permitAll` (`/api/auth/**`) | Render category management view |
+| `GET` | `/api/auth/products` | `AuthPages` | `permitAll` (`/api/auth/**`) | Render product catalog & CRUD view |
+| `GET` | `/api/auth/users` | `AuthPages` | `permitAll` (`/api/auth/**`) | Render user management view |
+| `POST` | `/api/auth/signin` | `AuthApi` | Public (`permitAll`) | Authenticate user; set `HttpOnly` JWT cookie and return user info + roles |
+| `POST` | `/api/auth/signup` | `AuthApi` | Public (`permitAll`) | Register user with BCrypt password hash and role assignment |
+| `POST` | `/api/auth/signout` | `AuthApi` | Public (`permitAll`) | Clear JWT cookie |
+| `GET` | `/api/auth/product/getAllProducts` | `RestApi` | `permitAll` (`/api/auth/**`) | List all products with their category |
+| `GET` | `/api/auth/product/getProductById/{id}` | `RestApi` | `permitAll` (`/api/auth/**`) | Fetch a single product by ID |
+| `POST` | `/api/auth/product/createProduct` | `RestApi` | `permitAll` (`/api/auth/**`) | Create a product |
+| `PUT` | `/api/auth/product/updateProduct/{id}` | `RestApi` | `permitAll` (`/api/auth/**`) | Update a product by ID |
+| `DELETE` | `/api/auth/product/deleteProduct/{id}` | `RestApi` | `permitAll` (`/api/auth/**`) | Delete a product by ID |
+| `GET` | `/api/auth/category/getAllCategories` | `RestApi` | `permitAll` (`/api/auth/**`) | List all categories |
+| `GET` | `/api/auth/category/getCategoryById/{id}` | `RestApi` | `permitAll` (`/api/auth/**`) | Fetch a single category by ID |
+| `POST` | `/api/auth/category/createCategory` | `RestApi` | `permitAll` (`/api/auth/**`) | Create a category |
+| `PUT` | `/api/auth/category/updateCategory/{id}` | `RestApi` | `permitAll` (`/api/auth/**`) | Update a category by ID |
+| `DELETE` | `/api/auth/category/deleteCategory/{id}` | `RestApi` | `permitAll` (`/api/auth/**`) | Delete a category by ID |
+| `GET` | `/api/auth/user/getAllUsers` | `RestApi` | `permitAll` (`/api/auth/**`) | List all users |
+| `GET` | `/api/auth/user/getUserById/{id}` | `RestApi` | `permitAll` (`/api/auth/**`) | Fetch a single user by ID |
+| `POST` | `/api/auth/user/createUser` | `RestApi` | `permitAll` (`/api/auth/**`) | Create a user record |
+| `PUT` | `/api/auth/user/updateUser/{id}` | `RestApi` | `permitAll` (`/api/auth/**`) | Update a user record by ID |
+| `DELETE` | `/api/auth/user/deleteUser/{id}` | `RestApi` | `permitAll` (`/api/auth/**`) | Delete a user record by ID |
 
-  Cambiar zona horaria: SET GLOBAL time_zone = '-6:00';
-  ```
+## Tech stack
 
-  * Crear un backup y restore de una db Mysql dockerizada
-  ```
-  # Backup
-  docker exec CONTAINER /usr/bin/mysqldump -u root --password=root DATABASE > backup.sql
+| Layer | Technology |
+|---|---|
+| Language & Runtime | Java 8 |
+| Backend Framework | Spring Boot 2.7.1 (Spring Web, Spring Web Services, Bean Validation) |
+| Security & Auth | Spring Security, BCrypt, JWT (`io.jsonwebtoken:jjwt` 0.9.1) |
+| Persistence | Spring Data JPA, Hibernate ORM, MySQL Connector/J |
+| Database | MySQL 5.7.25 (via Docker Compose) |
+| Frontend | Thymeleaf, Vue.js 2.5.16, Axios, Bootstrap 4.5.2 (with jQuery & Popper.js) |
+| Build & Tooling | Apache Maven (Maven Wrapper `mvnw` / `mvnw.cmd`), Project Lombok 1.18.24, Docker Compose |
 
-  # Restore
-  cat backup.sql | docker exec -i CONTAINER /usr/bin/mysql -u root --password=root DATABASE
-  ```
-## Deploy en Heroku
-1. Crear un backup de la base de datos
-2. Instalar clearDB Mysql
-  ```
-  heroku addons:create cleardb:ignite
-  ```
-2. Imprimir las variables de entorno 
-  ```
-  heroku run -a productsbydepartment printenv
+## Getting started
 
-  PORT=14953
-  SPRING_DATASOURCE_USERNAME=<db-user>
-  SPRING_DATASOURCE_URL=jdbc:mysql://<db-host>/<db-name>?password=<db-password>&reconnect=true&user=<db-user>
-  CLEARDB_DATABASE_URL=mysql://<db-user>:<db-password>@<db-host>/<db-name>?reconnect=true
-  TERM=xterm
-  JDBC_DATABASE_PASSWORD=<db-password>
-  JDBC_DATABASE_USERNAME=<db-user>
-  SHLVL=0
-  LD_LIBRARY_PATH=/app/.jdk/jre/lib/amd64/server:
-  PS1=\[\033[01;34m\]\w\[\033[00m\] \[\033[01;32m\]$ \[\033[00m\]
-  SPRING_DATASOURCE_PASSWORD=<db-password>
-  PATH=/app/.heroku/bin:/app/.jdk/bin:/usr/local/bin:/usr/bin:/bin
-  DYNO=run.5617
-  _=/usr/bin/printenv
-  ```
-3. Conectarse a la base de datos MySQL remota de Heroku
-  ```
-  mysql -u <db-user> -p<db-password> -h <db-host>
+### Prerequisites
 
-  pass: <db-password>
+- **JDK 8+** (project compiles against Java 1.8)
+- **Docker** and **Docker Compose** (or a local MySQL 5.7+ instance)
+- Maven is optional — the repository includes the Maven Wrapper (`./mvnw` / `.\mvnw.cmd`)
 
-  connect <db-name>;
-  ```
+### 1. Start MySQL with Docker Compose
+
+Create the external volume expected by `docker-compose.yml` and start the MySQL container:
+
+```bash
+docker volume create --name=mysql-volume
+docker-compose up -d
+```
+
+Restore the schema and sample data from `backup.sql`, and seed the `ROLE` table required by `/api/auth/signup`:
+
+```bash
+# Restore schema and initial data
+docker exec -i ProductsApp mysql -u <db-user> -p<db-password> productsApp < backup.sql
+
+# Seed application roles (required for /api/auth/signup)
+docker exec -i ProductsApp mysql -u <db-user> -p<db-password> productsApp -e \
+  "INSERT INTO ROLE (name) VALUES ('ROLE_USER'), ('ROLE_MODERATOR'), ('ROLE_ADMIN');"
+```
+
+> **Windows (PowerShell):** replace `< backup.sql` with `Get-Content backup.sql | docker exec -i ProductsApp mysql -u <db-user> -p<db-password> productsApp`.
+
+### 2. Configure and run the application
+
+Update `src/main/resources/application.properties` (or override values with Spring Boot environment variables) with your local database credentials and JWT secret, then start the server:
+
+```bash
+# Linux / macOS
+./mvnw spring-boot:run
+
+# Windows (PowerShell / cmd)
+.\mvnw.cmd spring-boot:run
+```
+
+Open `http://localhost:8080/` in a browser. Available pages:
+
+- `/` — Login
+- `/register` — Register a new account
+- `/api/auth/categories` — Categories management
+- `/api/auth/products` — Products catalog & CRUD
+- `/api/auth/users` — Users management
+
+### Database backup and restore
+
+```bash
+# Backup
+docker exec ProductsApp /usr/bin/mysqldump -u <db-user> -p<db-password> productsApp > backup.sql
+
+# Restore (bash)
+docker exec -i ProductsApp /usr/bin/mysql -u <db-user> -p<db-password> productsApp < backup.sql
+```
+
+## Configuration
+
+Settings live in [src/main/resources/application.properties](src/main/resources/application.properties) and can be overridden via environment variables or command-line arguments:
+
+| Property | Example / Placeholder | Purpose |
+|---|---|---|
+| `spring.datasource.url` | `jdbc:mysql://localhost:3306/productsApp?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true` | MySQL JDBC connection URL |
+| `spring.datasource.username` | `<db-user>` | MySQL database username |
+| `spring.datasource.password` | `<db-password>` | MySQL database password |
+| `spring.datasource.driver-class-name` | `com.mysql.cj.jdbc.Driver` | JDBC driver class |
+| `spring.jpa.hibernate.ddl-auto` | `update` | Hibernate DDL generation mode |
+| `spring.jpa.hibernate.naming.physical-strategy` | `org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl` | Keeps uppercase physical table names (`CATEGORY`, `PRODUCT`, `USER`, `ROLE`, `USER_ROLES`) |
+| `spring.jpa.properties.hibernate.dialect` | `org.hibernate.dialect.MySQLDialect` | Hibernate SQL dialect |
+| `spring.jpa.show-sql` | `true` | Log generated SQL statements |
+| `benedetto.app.jwtCookieName` | `<jwt-cookie-name>` | Name of the `HttpOnly` cookie holding the JWT |
+| `benedetto.app.jwtSecret` | `<jwt-secret>` | Secret key used to sign/verify HS512 JWTs |
+| `benedetto.app.jwtExpirationMs` | `86400000` | JWT expiration time in milliseconds (24 hours) |
+
+## Project structure
+
+```text
+SpringBoot-ProductByDepartment/
+├── src/main/java/io/benedetto/springboottoheroku/
+│   ├── SpringboottoherokuApplication.java   Spring Boot entry point
+│   ├── controller/
+│   │   ├── AuthApi.java                     JWT signin, signup, signout endpoints
+│   │   ├── RestApi.java                     CRUD REST endpoints for products, categories, users
+│   │   ├── Pages.java                       Public Thymeleaf views (login, register)
+│   │   └── AuthPages.java                   Management Thymeleaf views (categories, products, users)
+│   ├── model/                               JPA entities (Category, Product, User, Role, ERole)
+│   ├── repository/                          Spring Data JPA repositories
+│   ├── service/                             Service layer & UserDetailsService implementation
+│   └── security/
+│       ├── WebSecurityConfig.java           Filter chain, CORS, BCrypt password encoder
+│       ├── UserDetailImpl.java              Spring Security UserDetails adapter
+│       ├── jwt/                             JwtUtils, AuthTokenFilter, AuthEntryPointJwt
+│       └── payload/                         Auth request/response DTOs
+├── src/main/resources/
+│   ├── application.properties               Datasource, JPA, and JWT configuration
+│   └── templates/                           Thymeleaf + Vue 2 + Bootstrap 4 HTML views
+├── backup.sql                               MySQL 5.7 schema dump and sample data
+├── docker-compose.yml                       Local MySQL 5.7 container definition
+├── pom.xml                                  Maven build & dependency manifest
+├── mvnw / mvnw.cmd                          Maven Wrapper scripts
+└── LICENSE                                  MIT license
+```
+
+## Roadmap
+
+What I would improve if revisiting this project today:
+
+- **Enforce route-level authorization**: move CRUD resource endpoints out of `/api/auth/**` (e.g., to `/api/products`, `/api/categories`, `/api/users`) so `WebSecurityConfig` protects them behind JWT authentication and role-based `@PreAuthorize` checks, and wire the login form submit handler to `/api/auth/signin` with error feedback.
+- **Externalize secrets & database migrations**: replace hardcoded dev values in `application.properties` and `docker-compose.yml` with environment variables, and manage schema changes plus role seeding with Flyway or Liquibase (including `ON DELETE CASCADE` on `PRODUCT.category_id`).
+- **Complete product image handling**: add multipart file upload and static file serving so product detail cards render stored images cleanly.
+- **Add automated tests and CI**: build JUnit 5 + MockMvc tests covering JWT authentication and CRUD endpoints, and run them on GitHub Actions.
+
+## License
+
+[MIT](LICENSE) © 2022 Edgar Benedetto
