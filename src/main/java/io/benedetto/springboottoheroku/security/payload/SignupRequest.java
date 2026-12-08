@@ -1,29 +1,33 @@
 package io.benedetto.springboottoheroku.security.payload;
 
-import java.util.Set;
+import javax.validation.constraints.Email;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.Size;
 
 public class SignupRequest {
+
+    @NotBlank(message = "Username is required")
+    @Size(min = 3, max = 20, message = "Username must be between 3 and 20 characters")
     private String username;
 
+    @NotBlank(message = "Name is required")
+    @Size(max = 50, message = "Name must be at most 50 characters")
     private String name;
 
+    @NotBlank(message = "Last name is required")
+    @Size(max = 50, message = "Last name must be at most 50 characters")
     private String last_name;
 
+    @NotBlank(message = "Email is required")
+    @Size(max = 100, message = "Email must be at most 100 characters")
+    @Email(message = "Email must be valid")
     private String email;
 
+    @NotBlank(message = "Password is required")
+    @Size(min = 6, max = 100, message = "Password must be between 6 and 100 characters")
     private String password;
 
-    private Set<String>  roles;
-
-    public SignupRequest() {}
-    
-    public SignupRequest(String name, String username, String last_name, String email, String password, Set<String>  roles) {
-        this.name = name;
-        this.username = username;
-        this.last_name = last_name;
-        this.email = email;
-        this.password = password;
-        this.roles = roles;
+    public SignupRequest() {
     }
 
     public String getUsername() {
@@ -65,17 +69,4 @@ public class SignupRequest {
     public void setPassword(String password) {
         this.password = password;
     }
-
-    public Set<String>  getRoles() {
-        return roles;
-    }
-
-    public void setRoles(Set<String>  roles) {
-        this.roles = roles;
-    }
-
-
-    
-
-    
 }

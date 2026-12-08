@@ -1,6 +1,16 @@
 package io.benedetto.springboottoheroku.controller;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import io.benedetto.springboottoheroku.controller.dto.CategoryRequest;
+import io.benedetto.springboottoheroku.controller.dto.ProductRequest;
+import io.benedetto.springboottoheroku.controller.dto.UserRequest;
+import io.benedetto.springboottoheroku.controller.dto.UserResponse;
+import io.benedetto.springboottoheroku.model.Category;
+import io.benedetto.springboottoheroku.model.Product;
+import io.benedetto.springboottoheroku.service.ServCategory;
+import io.benedetto.springboottoheroku.service.ServProduct;
+import io.benedetto.springboottoheroku.service.ServUser;
+import java.util.List;
+import javax.validation.Valid;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -10,44 +20,29 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
-
-import io.benedetto.springboottoheroku.model.Category;
-import io.benedetto.springboottoheroku.model.Product;
-import io.benedetto.springboottoheroku.model.User;
-
-import io.benedetto.springboottoheroku.service.ServCategory;
-import io.benedetto.springboottoheroku.service.ServProduct;
-import io.benedetto.springboottoheroku.service.ServUser;
-
 @RestController
 @RequestMapping("/api/auth")
 public class RestApi {
-    @Autowired
-    ServProduct servProduct;
-    
-    @Autowired
-    ServCategory servCategory;
 
-    @Autowired
-    ServUser servUser;
+    private final ServProduct servProduct;
+    private final ServCategory servCategory;
+    private final ServUser servUser;
 
-    // Producto //
+    public RestApi(ServProduct servProduct, ServCategory servCategory, ServUser servUser) {
+        this.servProduct = servProduct;
+        this.servCategory = servCategory;
+        this.servUser = servUser;
+    }
+
+    // Products
     @PostMapping("/product/createProduct")
-    public void createProduct(@RequestBody Product product) {
-        servProduct.createProduct(product);
+    public Product createProduct(@Valid @RequestBody ProductRequest request) {
+        return servProduct.createProduct(request);
     }
 
     @PutMapping("/product/updateProduct/{id}")
-    public void updateProduct(@PathVariable int id, @RequestBody Product product) {
-        Product oldProduct = servProduct.getProductById(id);
-        oldProduct.setName(product.getName());
-        oldProduct.setDescription(product.getDescription());
-        oldProduct.setPrice(product.getPrice());
-        oldProduct.setQuantity(product.getQuantity());
-        oldProduct.setImage(product.getImage());
-        oldProduct.setCategory(product.getCategory());
-        servProduct.createProduct(oldProduct);
+    public Product updateProduct(@PathVariable int id, @Valid @RequestBody ProductRequest request) {
+        return servProduct.updateProduct(id, request);
     }
 
     @GetMapping("/product/getAllProducts")
@@ -61,67 +56,62 @@ public class RestApi {
     }
 
     @DeleteMapping("/product/deleteProduct/{id}")
-    public void deleteProduct(@PathVariable int id) {
+    public Integer deleteProduct(@PathVariable int id) {
         servProduct.deleteProduct(id);
+        return id;
     }
 
-    // Categoria //
+    // Categories
     @PostMapping("/category/createCategory")
-    public void createCategory(@RequestBody Category category) {
-        this.servCategory.createCategory(category);
+    public Category createCategory(@Valid @RequestBody CategoryRequest request) {
+        return servCategory.createCategory(request);
     }
-    
+
     @PutMapping("/category/updateCategory/{id}")
-    public void updateCategory(@PathVariable int id, @RequestBody Category category) {
-        Category oldCategory = servCategory.getCategoryById(id);
-        oldCategory.setName(category.getName());
-        oldCategory.setDescription(category.getDescription());
-        servCategory.createCategory(oldCategory);
+    public Category updateCategory(@PathVariable int id, @Valid @RequestBody CategoryRequest request) {
+        return servCategory.updateCategory(id, request);
     }
 
     @GetMapping("/category/getAllCategories")
     public List<Category> getAllCategories() {
-        return this.servCategory.getAllCategories();
+        return servCategory.getAllCategories();
     }
 
     @GetMapping("/category/getCategoryById/{id}")
     public Category getCategoryById(@PathVariable int id) {
-        return this.servCategory.getCategoryById(id);
+        return servCategory.getCategoryById(id);
     }
-    
+
     @DeleteMapping("/category/deleteCategory/{id}")
     public Integer deleteCategory(@PathVariable int id) {
-        this.servCategory.deleteCategory(id);
+        servCategory.deleteCategory(id);
         return id;
     }
 
-    // Usuario //
+    // Users (ROLE_ADMIN only)
     @PostMapping("/user/createUser")
-    public void createUser(@RequestBody User user) {
-        this.servUser.createUser(user);   
+    public UserResponse createUser(@Valid @RequestBody UserRequest request) {
+        return servUser.createUser(request);
     }
+
     @PutMapping("/user/updateUser/{id}")
-    public void updateUser(@PathVariable int id, @RequestBody User user) {
-        User oldUser = servUser.getUserById(id);
-        oldUser.setName(user.getName());
-        oldUser.setLast_name(user.getLast_name());
-        oldUser.setUsername(user.getUsername());
-        oldUser.setEmail(user.getEmail());
-        oldUser.setPassword(user.getPassword());
-        oldUser.setRoles(user.getRoles());
-        servUser.createUser(oldUser);
+    public UserResponse updateUser(@PathVariable int id, @Valid @RequestBody UserRequest request) {
+        return servUser.updateUser(id, request);
     }
+
     @GetMapping("/user/getAllUsers")
-    public List<User> getAllUsers() {
-        return this.servUser.getAllUsers();
+    public List<UserResponse> getAllUsers() {
+        return servUser.getAllUsers();
     }
+
     @GetMapping("/user/getUserById/{id}")
-    public User getUserById(@PathVariable int id) {
-        return this.servUser.getUserById(id);
+    public UserResponse getUserById(@PathVariable int id) {
+        return servUser.getUserById(id);
     }
+
     @DeleteMapping("/user/deleteUser/{id}")
     public Integer deleteUser(@PathVariable int id) {
-        this.servUser.deleteUser(id);
+        servUser.deleteUser(id);
         return id;
     }
 }

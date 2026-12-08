@@ -1,8 +1,14 @@
 package io.benedetto.springboottoheroku.security;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import io.benedetto.springboottoheroku.security.jwt.AuthEntryPointJwt;
+import io.benedetto.springboottoheroku.security.jwt.AuthTokenFilter;
+import java.util.Map;
+import javax.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
@@ -12,24 +18,21 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.web.servlet.config.annotation.CorsRegistry;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
-
-import io.benedetto.springboottoheroku.security.jwt.AuthEntryPointJwt;
-import io.benedetto.springboottoheroku.security.jwt.AuthTokenFilter;
-import io.benedetto.springboottoheroku.service.ServUserDetail;
-import lombok.RequiredArgsConstructor;
 
 @Configuration
 @EnableWebSecurity
 @EnableGlobalMethodSecurity(prePostEnabled = true)
-@RequiredArgsConstructor
 public class WebSecurityConfig {
-    @Autowired
-    ServUserDetail userDetailsService;
-    @Autowired
-    private AuthEntryPointJwt unauthorizedHandler;
+
+    private final AuthEntryPointJwt unauthorizedHandler;
+    private final ObjectMapper objectMapper;
+
+    public WebSecurityConfig(AuthEntryPointJwt unauthorizedHandler, ObjectMapper objectMapper) {
+        this.unauthorizedHandler = unauthorizedHandler;
+        this.objectMapper = objectMapper;
+    }
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -48,29 +51,34 @@ public class WebSecurityConfig {
     }
 
     @Bean
-    protected SecurityFilterChain configure(HttpSecurity http) throws Exception {
-        http.cors().and().csrf().disable()
-                .exceptionHandling().authenticationEntryPoint(unauthorizedHandler).and()
-                .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS).and()
-                .authorizeRequests().antMatchers("/api/auth/**").permitAll()
-                .antMatchers("/api/test/**").permitAll()
-                .antMatchers("/").permitAll()
-                .antMatchers("/register").permitAll()
-                .antMatchers("/login").permitAll()
-                .anyRequest().authenticated();
-        http.addFilterBefore(authenticationJwtTokenFilter(), UsernamePasswordAuthenticationFilter.class);
-
-        return http.build();
+    public AccessDeniedHandler accessDeniedHandler() {
+        return (request, response, accessDeniedException) -> {
+            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            objectMapper.writeValue(response.getOutputStream(), Map.of("message", "Access denied"));
+        };
     }
 
     @Bean
-    public WebMvcConfigurer corsConfigurer() {
-        return new WebMvcConfigurer() {
-            @Override
-            public void addCorsMappings(CorsRegistry registry) {
-                registry.addMapping("/**")
-                        .allowedMethods("*");
-            }
-        };
+    protected SecurityFilterChain configure(HttpSecurity http) throws Exception {
+        http.csrf().disable()
+            .exceptionHandling()
+                .authenticationEntryPoint(unauthorizedHandler)
+                .accessDeniedHandler(accessDeniedHandler())
+            .and()
+            .sessionManagement()
+                .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+            .and()
+            .authorizeRequests()
+                .antMatchers(HttpMethod.GET, "/", "/register", "/img/**", "/css/**", "/js/**", "/favicon.ico").permitAll()
+                .antMatchers("/error").permitAll()
+                .antMatchers(HttpMethod.POST, "/api/auth/signin", "/api/auth/signup", "/api/auth/signout", "/api/auth/guest").permitAll()
+                .antMatchers(HttpMethod.GET, "/api/auth/products", "/api/auth/categories", "/api/auth/users").authenticated()
+                .antMatchers("/api/auth/user/**").hasRole("ADMIN")
+                .antMatchers("/api/auth/product/**", "/api/auth/category/**").authenticated()
+                .anyRequest().authenticated();
+
+        http.addFilterBefore(authenticationJwtTokenFilter(), UsernamePasswordAuthenticationFilter.class);
+        return http.build();
     }
 }

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 140" role="img" aria-label="Electronics placeholder">
+  <rect width="240" height="140" fill="#eef4ff"/>
+  <rect x="65" y="28" width="110" height="72" rx="8" fill="#3b82f6"/>
+  <rect x="75" y="38" width="90" height="52" rx="3" fill="#dbeafe"/>
+  <rect x="102" y="104" width="36" height="8" rx="3" fill="#1d4ed8"/>
+  <circle cx="120" cy="64" r="12" fill="#2563eb"/>
+</svg>

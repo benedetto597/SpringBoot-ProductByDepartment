@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 140" role="img" aria-label="Kitchen placeholder">
+  <rect width="240" height="140" fill="#ffedd5"/>
+  <rect x="82" y="42" width="76" height="68" rx="10" fill="#ea580c"/>
+  <rect x="96" y="30" width="48" height="14" rx="5" fill="#9a3412"/>
+  <path d="M158 56 h16 a12 12 0 0 1 0 28 h-16" fill="none" stroke="#9a3412" stroke-width="7"/>
+  <rect x="96" y="58" width="48" height="12" rx="3" fill="#fed7aa"/>
+</svg>

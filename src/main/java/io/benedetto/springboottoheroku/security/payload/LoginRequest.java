@@ -1,12 +1,20 @@
 package io.benedetto.springboottoheroku.security.payload;
 
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.Size;
+
 public class LoginRequest {
 
+    @NotBlank(message = "Username is required")
+    @Size(max = 20)
     private String username;
 
+    @NotBlank(message = "Password is required")
+    @Size(max = 100)
     private String password;
 
-    public LoginRequest() {}
+    public LoginRequest() {
+    }
 
     public LoginRequest(String username, String password) {
         this.username = username;
@@ -28,6 +36,4 @@ public class LoginRequest {
     public void setPassword(String password) {
         this.password = password;
     }
-
-    
 }

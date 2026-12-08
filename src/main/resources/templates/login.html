@@ -1,94 +1,141 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 
 <head>
-  <meta charset="ISO-8859-1" content="text/html; charset=UTF-8">
-  <title>Products</title>
-  <!-- CSS only -->
-  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
-    integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
-  
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <link rel="icon" href="data:,">
+  <title>Login — ProductHub</title>
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
 </head>
 
-<body>
+<body class="bg-light">
   <header>
-    <nav class="navbar navbar-expand-lg navbar-light bg-light fixed-top">
-      <img class="mx-3"
-        src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Mastercard_2019_logo.svg/1200px-Mastercard_2019_logo.svg.png"
-        alt="" width="90" height="50">
-      <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarTogglerDemo03"
-        aria-controls="navbarTogglerDemo03" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="navbarTogglerDemo03">
-        <div class="navbar-nav mr-auto mt-2 mt-lg-0">
-
-        </div>
-        <div class="text-end">
-          <a type="button" class="btn btn-danger me-2" th:href="@{/}">Login</a>
-          <a type="button" class="btn btn-danger" th:href="@{/register}">Register</a>
+    <nav class="navbar navbar-expand-md navbar-light bg-white border-bottom shadow-sm">
+      <div class="container">
+        <a class="navbar-brand font-weight-bold text-primary" th:href="@{/}">ProductHub</a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarAuth"
+          aria-controls="navbarAuth" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarAuth">
+          <div class="ml-auto mt-2 mt-md-0">
+            <a class="btn btn-outline-primary btn-sm mr-2" th:href="@{/}">Login</a>
+            <a class="btn btn-primary btn-sm" th:href="@{/register}">Register</a>
+          </div>
         </div>
       </div>
     </nav>
   </header>
-  <main class="form-signin w-100 m-auto" id="main">
-    <form>
-      <div class="card m-auto p-auto" style="width: 25rem; border: none; padding-top: 5rem;">
-        <h2 class="card-title h3 mb-3 fw-normal m-auto pb-3">Login</h2>
 
-        <div class="form-floating">
-          <input type="text" class="form-control" id="user_name" name="user_name" placeholder="UserName"
-            v-model="user_username">
-          <label for="user_name">User Name</label>
+  <div class="bg-white border-bottom py-2">
+    <div class="container">
+      <small class="text-muted d-block">
+        Public demo with synthetic data. Visitor data is shared and deleted periodically — do not enter real personal data.
+        <a href="https://github.com/benedetto597/SpringBoot-ProductByDepartment" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+      </small>
+    </div>
+  </div>
+
+  <main class="container py-4" id="main">
+    <div class="card shadow-sm mx-auto" style="max-width: 24rem;">
+      <div class="card-body">
+        <h1 class="h4 text-center mb-3">Sign in</h1>
+
+        <div v-if="errorMessage" class="alert alert-danger py-2" role="alert">
+          {{ errorMessage }}
         </div>
-        <div class="form-floating">
-          <input type="password" class="form-control" id="password" name="password" placeholder="Password"
-            v-model="user_password">
-          <label for="password">Password</label>
+
+        <form v-on:submit.prevent="signIn">
+          <div class="form-group">
+            <label for="user_name">Username</label>
+            <input type="text" class="form-control" id="user_name" name="username" placeholder="Enter username"
+              v-model="user_username" required maxlength="20" autocomplete="username">
+          </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" class="form-control" id="password" name="password" placeholder="Enter password"
+              v-model="user_password" required maxlength="100" autocomplete="current-password">
+          </div>
+          <button class="btn btn-primary btn-block" type="submit" :disabled="loading">
+            {{ loading ? 'Signing in...' : 'Sign in' }}
+          </button>
+        </form>
+
+        <div th:if="${demoMode}" class="mt-3 pt-3 border-top">
+          <button type="button" class="btn btn-success btn-block font-weight-bold" v-on:click="guestLogin" :disabled="loading">
+            Probar demo como invitado
+          </button>
+          <small class="form-text text-muted text-center mt-1">
+            Creates a temporary guest account without registration.
+          </small>
         </div>
-        <a class="w-100 btn btn-lg btn-danger" type="submit" th:href="@{api/auth/categories}">Sign in</a>
-    </form>
+
+        <div class="text-center mt-3">
+          <small class="text-muted">Need an account? <a th:href="@{/register}">Register here</a></small>
+        </div>
+      </div>
+    </div>
   </main>
 
-  <!-- Vue imports -->
-  <script src="https://cdn.jsdelivr.net/npm/vue@2.5.16/dist/vue.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
-
-  <!-- Actual Vue.js script -->
+  <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/axios@1.7.7/dist/axios.min.js"></script>
   <script>
-    var app = new Vue({
+    new Vue({
       el: '#main',
-      data() {
+      data: function () {
         return {
-          user_username: null,
-          user_password: null,
-        }
+          user_username: '',
+          user_password: '',
+          errorMessage: '',
+          loading: false
+        };
       },
       methods: {
-        postUser: function (event) {
-          axios
-            .post("/api/auth/signin", {
-              "username": this.user_username,
-              "password": this.user_password,
-            })
-            .then(savedCategory => {
-              this.user_username = '';
-              this.user_password = '';
-            })
+        signIn: function () {
+          var self = this;
+          self.errorMessage = '';
+          self.loading = true;
+          axios.post('/api/auth/signin', {
+            username: self.user_username,
+            password: self.user_password
+          })
+          .then(function () {
+            window.location.href = '/api/auth/products';
+          })
+          .catch(function (err) {
+            self.loading = false;
+            if (err.response && err.response.data && err.response.data.message) {
+              self.errorMessage = err.response.data.message;
+            } else {
+              self.errorMessage = 'Invalid username or password.';
+            }
+          });
+        },
+        guestLogin: function () {
+          var self = this;
+          self.errorMessage = '';
+          self.loading = true;
+          axios.post('/api/auth/guest')
+          .then(function () {
+            window.location.href = '/api/auth/products';
+          })
+          .catch(function (err) {
+            self.loading = false;
+            if (err.response && err.response.data && err.response.data.message) {
+              self.errorMessage = err.response.data.message;
+            } else {
+              self.errorMessage = 'Could not start guest session.';
+            }
+          });
         }
       }
-    })
+    });
   </script>
 
-  <!-- JS, Popper.js, and jQuery -->
-  <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"
-    integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous">
-  </script>
-  <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"
-    integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN" crossorigin="anonymous">
-  </script>
-  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"
-    integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous">
-  </script>
+  <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js" integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN" crossorigin="anonymous"></script>
+  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
 </body>
+
 </html>

@@ -1,244 +1,291 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 
 <head>
-	<meta charset="ISO-8859-1" content="text/html; charset=UTF-8">
-	<title>Users</title>
-	<!-- CSS only -->
-	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
-		integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <link rel="icon" href="data:,">
+  <title>Users — ProductHub</title>
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
 </head>
 
-<body>
-	<header>
-		<nav class="navbar navbar-expand-lg navbar-light bg-light fixed-top">
-			<img class="mx-3"
-				src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Mastercard_2019_logo.svg/1200px-Mastercard_2019_logo.svg.png"
-				alt="" width="90" height="50">
-			<button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarTogglerDemo03"
-				aria-controls="navbarTogglerDemo03" aria-expanded="false" aria-label="Toggle navigation">
-				<span class="navbar-toggler-icon"></span>
-			</button>
-			<div class="collapse navbar-collapse" id="navbarTogglerDemo03">
-				<ul class="navbar-nav mr-auto mt-2 mt-lg-0">
-					<li class="nav-item active">
-						<a class="nav-link" th:href="@{/api/auth/categories}">Categories<span
-								class="sr-only">(current)</span></a>
-					</li>
-					<li class="nav-item active">
-						<a class="nav-link" th:href="@{/api/auth/products}">Products<span class="sr-only"></span></a>
-					</li>
-					<li class="nav-item active">
-						<a class="nav-link" th:href="@{/api/auth/users}">Users<span class="sr-only"></span></a>
-					</li>
-				</ul>
-				<div class="text-end">
-					<a type="button" class="btn btn-danger me-2" data-toggle="modal" data-target="#SignOff">Sing Off</a>
-				</div>
-			</div>
-		</nav>
-	</header>
-	<main class="form-signin w-60 m-auto" id="main">
-		<div class="container mx-auto">
-			<form style="margin-top:7rem" v-on:submit.prevent="postUser">
-				<div class="card mb-auto">
-					<div aria-controls="userForm" aria-expanded="false" class="card-header"
-						data-target="#userForm" data-toggle="collapse" style="cursor: pointer">
-						<div class="float-left">New/Edit User</div>
-						<div class="float-right">▼</div>
-					</div>
-					<div class="card card-body collapse" id="userForm">
-						<div class="form-group row">
-							<label for="name" class="col-sm-4 col-form-label">Name</label>
-							<input id="id" type="hidden" v-model="user_id">
-							<input class="form-control col-sm-8" id="name" placeholder="Edgar" type="text"
-								v-model="user_name" />
-						</div>
-						<div class="form-group row">
-							<label for="last_name" class="col col-sm-4">Last Name</label>
-							<input class="form-control col-sm-8" id="last_name" placeholder="Benedetto"
-								type="text" v-model="user_last_name" />
-						</div>
-						<div class="form-group row">
-							<label for="user_name" class="col col-sm-4">User Name</label>
-							<input class="form-control col-sm-8" id="user_name" placeholder="UserName"
-								type="text" v-model="user_username" />
-						</div>
-						<div class="form-group row">
-							<label for="email" class="col col-sm-4">Email</label>
-							<input class="form-control col-sm-8" id="email" placeholder="example@mail.com"
-								type="email" v-model="user_email" />
-						</div>
-						<div class="form-group row">
-							<label for="password" class="col col-sm-4">Password</label>
-							<input class="form-control col-sm-8" id="password" placeholder="Password"
-								type="password" v-model="user_password"/>
-						</div>
-						<div class="form-group row">
-							<div class="col col-sm-4"></div>
-							<input class="btn btn-primary col col-sm-4" type="submit" value="Save">
-							<div class="col col-sm-4"></div>
-						</div>
-					</div>
-				</div>
-			</form>
+<body class="bg-light">
+  <div id="main">
+    <header>
+      <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm">
+        <div class="container">
+          <a class="navbar-brand font-weight-bold text-primary" th:href="@{/api/auth/products}">ProductHub</a>
+          <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarMain"
+            aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="navbarMain">
+            <ul class="navbar-nav mr-auto">
+              <li class="nav-item">
+                <a class="nav-link" th:href="@{/api/auth/categories}">Categories</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" th:href="@{/api/auth/products}">Products</a>
+              </li>
+              <li class="nav-item active">
+                <a class="nav-link font-weight-bold" th:href="@{/api/auth/users}">Users</a>
+              </li>
+            </ul>
+            <button type="button" class="btn btn-outline-danger btn-sm my-2 my-lg-0" data-toggle="modal" data-target="#SignOff">
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </nav>
+    </header>
 
-			<br><br>
-			<figure class="text-center">
-				<h2 class="h2">All Users</h2>
-			</figure>
-			<table class="table table-striped table-bordered">
-				<thead>
-					<tr>
-						<th>Name</th>
-						<th>Last Name</th>
-						<th>User Name</th>
-						<th>Email</th>
-						<th>Actions</th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr v-for="user in users">
-						<td>{{ user.name }}</td>
-						<td>{{ user.last_name }}</td>
-						<td>{{ user.username }}</td>
-						<td>{{ user.email }}</td>
-						<td>
-							<button class="btn btn-primary" v-on:click="editUser(user)">Edit</button>
-							<button class="btn btn-danger" v-on:click="deleteUser(user)">Delete</button>
-						</td>
-					</tr>
-				</tbody>
-			</table>
-		</div>
-		<!-- Modal -->
-		<div class="modal fade" id="SignOff" tabindex="-1" role="dialog" aria-labelledby="SignOffLabel"
-			aria-hidden="true">
-			<div class="modal-dialog" role="document">
-				<div class="modal-content">
-					<div class="modal-header">
-						<h5 class="modal-title" id="SignOffLabel">Sign Off</h5>
-						<button type="button" class="close" data-dismiss="modal" aria-label="Close">
-							<span aria-hidden="true">&times;</span>
-						</button>
-					</div>
-					<div class="modal-body">
-						Are you sure you want to sign off?
-					</div>
-					<div class="modal-footer">
-						<button type="button" class="btn btn-secondary" data-dismiss="modal">No</button>
-						<a th:href="@{/}"> <button type="button" class="btn btn-primary" v-on:click="SignOut()">Yes</button> </a>
-					</div>
-				</div>
-			</div>
-		</div>
-	</main>
+    <div class="bg-white border-bottom py-2">
+      <div class="container">
+        <small class="text-muted d-block">
+          Public demo with synthetic data. Visitor data is shared and deleted periodically — do not enter real personal data.
+          <a href="https://github.com/benedetto597/SpringBoot-ProductByDepartment" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+        </small>
+      </div>
+    </div>
 
-	<!-- Vue imports -->
-	<script src="https://cdn.jsdelivr.net/npm/vue@2.5.16/dist/vue.js"></script>
-	<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <main class="container py-4">
+      <div v-if="forbidden" class="alert alert-warning text-center py-4 shadow-sm" role="alert">
+        <h2 class="h5 mb-1">Solo disponible para administradores</h2>
+        <p class="mb-0 small">User administration requires an administrator role.</p>
+      </div>
 
-	<!-- Actual Vue.js script -->
-	<script>
-		var app = new Vue({
-			el: '#main',
-			data() {
-                return {
-                user_id: null,
-                user_username: null,
-                user_name: null,
-                user_last_name: null,
-                user_email: null,
-                user_password: null,
-                users: null,
-                }
-            },
-			mounted() {
-				this.getUsers();
-			},
-			methods: {
-				SignOut: function() {
-					axios
-						.post('/api/auth/signout')
-						.then(response => (console.log(response.data)));
-				},
-				getUsers: function () {
-					axios
-						.get("/api/auth/user/getAllUsers")
-						.then(response => (this.users = response.data));
-				},
-				postUser: function (event) {
-					// Creating
-					if (this.user_id == '' || this.user_id == null) {
-						axios
-							.post("/api/auth/user/createUser", {
-								"name": this.user_name,
-								"username": this.user_username,
-								"last_name": this.user_last_name,
-                                "email": this.user_email,
-                                "password": this.user_password,
-                            })
-                                .then(savedUser => {
-                                this.user_name = '';
-                                this.user_username = '';
-                                this.user_last_name = '';
-                                this.user_email = '';
-                                this.user_password = '';
-                                this.user_id = '';
-                                this.getUsers();
-                            })
-					} else { // Updating
-						axios
-							.put("/api/auth/user/updateUser/" + this.user_id, {
-								"name": this.user_name,
-								"username": this.user_username,
-								"last_name": this.user_last_name,
-                                "email": this.user_email,
-                                "password": this.user_password,
-							})
-							.then(savedUser => {
-								this.getUsers();
-								this.user_name = '';
-								this.user_username = '';
-                                this.user_last_name = '';
-                                this.user_email = '';
-                                this.user_password = '';
-								this.user_id = '';
-							})
-					}
-				},
-				editUser: function (user) {
-					this.user_id = user.id;
-					this.user_username = user.username;
-					this.user_name = user.name;
-					this.user_last_name = user.last_name;
-					this.user_email = user.email;
-					this.user_password = user.password;
-					document.getElementById('userForm')
-						.setAttribute("class", document.getElementById('userForm').getAttribute("class") +
-							" show");
-				},
-				deleteUser: async function (user) {
-					await axios
-						.delete("/api/auth/user/deleteUser/" + user.id);
-					this.getUsers();
-				}
-			}
-		})
-	</script>
+      <template v-else-if="loaded">
+        <div v-if="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+          {{ errorMessage }}
+          <button type="button" class="close" v-on:click="errorMessage = ''" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
 
+        <form class="mb-4" v-on:submit.prevent="postUser">
+          <div class="card shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center" data-toggle="collapse"
+              data-target="#userForm" aria-controls="userForm" aria-expanded="false" style="cursor: pointer;">
+              <span class="font-weight-bold">{{ user_id ? 'Edit User' : 'New User' }}</span>
+              <span>&#9662;</span>
+            </div>
+            <div class="card-body collapse" id="userForm">
+              <div class="form-group row">
+                <label for="name" class="col-sm-3 col-form-label">Name</label>
+                <div class="col-sm-9">
+                  <input class="form-control" id="name" placeholder="Name" type="text" maxlength="50"
+                    v-model="user_name" required>
+                </div>
+              </div>
+              <div class="form-group row">
+                <label for="last_name" class="col-sm-3 col-form-label">Last Name</label>
+                <div class="col-sm-9">
+                  <input class="form-control" id="last_name" placeholder="Last Name" type="text" maxlength="50"
+                    v-model="user_last_name" required>
+                </div>
+              </div>
+              <div class="form-group row">
+                <label for="user_name" class="col-sm-3 col-form-label">Username</label>
+                <div class="col-sm-9">
+                  <input class="form-control" id="user_name" placeholder="Username" type="text" minlength="3" maxlength="20"
+                    v-model="user_username" required>
+                </div>
+              </div>
+              <div class="form-group row">
+                <label for="email" class="col-sm-3 col-form-label">Email</label>
+                <div class="col-sm-9">
+                  <input class="form-control" id="email" placeholder="user@example.com" type="email" maxlength="100"
+                    v-model="user_email" required>
+                </div>
+              </div>
+              <div class="form-group row">
+                <label for="password" class="col-sm-3 col-form-label">Password</label>
+                <div class="col-sm-9">
+                  <input class="form-control" id="password"
+                    :placeholder="user_id ? 'Leave blank to keep current password' : 'At least 6 characters'"
+                    type="password" maxlength="100" v-model="user_password" :required="!user_id">
+                </div>
+              </div>
+              <div class="form-group row mb-0">
+                <div class="col-sm-9 offset-sm-3">
+                  <button class="btn btn-primary mr-2" type="submit">{{ user_id ? 'Update' : 'Save' }}</button>
+                  <button v-if="user_id" class="btn btn-secondary" type="button" v-on:click="resetForm">Cancel</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
 
-	<!-- JS, Popper.js, and jQuery -->
-	<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"
-		integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous">
-	</script>
-	<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"
-		integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN" crossorigin="anonymous">
-	</script>
-	<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"
-		integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous">
-	</script>
+        <h2 class="h4 mb-3">All Users</h2>
+        <div class="table-responsive bg-white rounded shadow-sm">
+          <table class="table table-striped table-bordered mb-0">
+            <thead class="thead-light">
+              <tr>
+                <th>Name</th>
+                <th>Last Name</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th style="width: 150px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="user in users" :key="user.id">
+                <td>{{ user.name }}</td>
+                <td>{{ user.last_name }}</td>
+                <td>{{ user.username }}</td>
+                <td>{{ user.email }}</td>
+                <td>
+                  <button class="btn btn-outline-primary btn-sm mr-1 mb-1" type="button"
+                    :disabled="user.seed" v-on:click="editUser(user)">Edit</button>
+                  <button class="btn btn-outline-danger btn-sm mb-1" type="button"
+                    :disabled="user.seed" v-on:click="deleteUser(user)">Delete</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </template>
+    </main>
+
+    <div class="modal fade" id="SignOff" tabindex="-1" role="dialog" aria-labelledby="SignOffLabel" aria-hidden="true">
+      <div class="modal-dialog" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="SignOffLabel">Sign Out</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">Are you sure you want to sign out?</div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">No</button>
+            <button type="button" class="btn btn-danger" v-on:click="signOut">Yes</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/axios@1.7.7/dist/axios.min.js"></script>
+  <script>
+    axios.interceptors.response.use(
+      function (response) { return response; },
+      function (error) {
+        if (error.response && error.response.status === 401) {
+          window.location.href = '/';
+        }
+        return Promise.reject(error);
+      }
+    );
+
+    new Vue({
+      el: '#main',
+      data: function () {
+        return {
+          user_id: null,
+          user_username: '',
+          user_name: '',
+          user_last_name: '',
+          user_email: '',
+          user_password: '',
+          users: [],
+          forbidden: false,
+          loaded: false,
+          errorMessage: ''
+        };
+      },
+      mounted: function () {
+        this.getUsers();
+      },
+      methods: {
+        extractError: function (err, fallback) {
+          if (err.response && err.response.data && err.response.data.message) {
+            return err.response.data.message;
+          }
+          return fallback;
+        },
+        signOut: function () {
+          axios.post('/api/auth/signout').finally(function () {
+            window.location.href = '/';
+          });
+        },
+        resetForm: function () {
+          this.user_id = null;
+          this.user_username = '';
+          this.user_name = '';
+          this.user_last_name = '';
+          this.user_email = '';
+          this.user_password = '';
+        },
+        getUsers: function () {
+          var self = this;
+          axios.get('/api/auth/user/getAllUsers')
+            .then(function (res) {
+              self.users = res.data;
+              self.forbidden = false;
+              self.loaded = true;
+            })
+            .catch(function (err) {
+              if (err.response && err.response.status === 403) {
+                self.forbidden = true;
+                self.loaded = true;
+              } else {
+                self.errorMessage = self.extractError(err, 'Failed to load users.');
+                self.loaded = true;
+              }
+            });
+        },
+        postUser: function () {
+          var self = this;
+          self.errorMessage = '';
+          var payload = {
+            name: self.user_name,
+            username: self.user_username,
+            last_name: self.user_last_name,
+            email: self.user_email,
+            password: self.user_password
+          };
+          var req = self.user_id
+            ? axios.put('/api/auth/user/updateUser/' + self.user_id, payload)
+            : axios.post('/api/auth/user/createUser', payload);
+
+          req.then(function () {
+            self.resetForm();
+            self.getUsers();
+          }).catch(function (err) {
+            self.errorMessage = self.extractError(err, 'Could not save user.');
+          });
+        },
+        editUser: function (user) {
+          if (user.seed) { return; }
+          this.user_id = user.id;
+          this.user_username = user.username;
+          this.user_name = user.name;
+          this.user_last_name = user.last_name;
+          this.user_email = user.email;
+          this.user_password = '';
+          var el = document.getElementById('userForm');
+          if (el && !el.classList.contains('show')) {
+            el.classList.add('show');
+          }
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+        deleteUser: function (user) {
+          var self = this;
+          if (user.seed) { return; }
+          self.errorMessage = '';
+          axios.delete('/api/auth/user/deleteUser/' + user.id)
+            .then(function () { self.getUsers(); })
+            .catch(function (err) { self.errorMessage = self.extractError(err, 'Could not delete user.'); });
+        }
+      }
+    });
+  </script>
+
+  <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js" integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN" crossorigin="anonymous"></script>
+  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
 </body>
 
 </html>

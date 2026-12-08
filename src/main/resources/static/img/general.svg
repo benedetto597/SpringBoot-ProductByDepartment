@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 140" role="img" aria-label="General product placeholder">
+  <rect width="240" height="140" fill="#f1f5f9"/>
+  <rect x="80" y="34" width="80" height="72" rx="8" fill="#475569"/>
+  <line x1="80" y1="62" x2="160" y2="62" stroke="#cbd5e1" stroke-width="5"/>
+  <rect x="112" y="54" width="16" height="16" rx="3" fill="#e2e8f0"/>
+</svg>

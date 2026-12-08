@@ -1,325 +1,338 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 
 <head>
-    <meta charset="ISO-8859-1" content="text/html; charset=UTF-8">
-    <title>Products</title>
-    <!-- CSS only -->
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
-        integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <link rel="icon" href="data:,">
+  <title>Products — ProductHub</title>
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
 </head>
 
-<body>
-    <div id="main">
-        <header>
-            <nav class="navbar navbar-expand-lg navbar-light bg-light fixed-top">
-                <img class="mx-3"
-                    src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Mastercard_2019_logo.svg/1200px-Mastercard_2019_logo.svg.png"
-                    alt="" width="90" height="50">
-                <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarTogglerDemo03"
-                    aria-controls="navbarTogglerDemo03" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="navbarTogglerDemo03">
-                    <ul class="navbar-nav mr-auto mt-2 mt-lg-0">
-                        <li class="nav-item active">
-                            <a class="nav-link" th:href="@{/api/auth/categories}">Categories<span
-                                    class="sr-only">(current)</span></a>
-                        </li>
-                        <li class="nav-item active">
-                            <a class="nav-link" th:href="@{/api/auth/products}">Products<span class="sr-only"></span></a>
-                        </li>
-                        <li class="nav-item active">
-                            <a class="nav-link" th:href="@{/api/auth/users}">Users<span class="sr-only"></span></a>
-                        </li>
-                    </ul>
-                    <form class="form-inline my-2 mx-2 my-lg-0" v-on:submit.prevent="getFilteredProducts">
-                        <input class="form-control mr-sm-2" type="search" id="search_input"
-                            placeholder="Product Description" aria-label="Search">
-                        <button class="btn btn-outline-success my-2 my-sm-0" type="submit">Search</button>
-                    </form>
-                    <div class="text-end">
-                        <a type="button" class="btn btn-danger me-2" data-toggle="modal" data-target="#SignOff">Sing
-                            Off</a>
-                    </div>
-                </div>
-            </nav>
-        </header>
-        <main class="form-signin w-60 m-auto">
-            <div class="container mx-auto">
-                <form style="margin-top:7rem" v-on:submit.prevent="postProduct">
-                    <div class="card mb-auto">
-                        <div aria-controls="productForm" aria-expanded="false" class="card-header"
-                            data-target="#productForm" data-toggle="collapse" style="cursor: pointer">
-                            <div class="float-left">New/Edit Product</div>
-                            <div class="float-right">▼</div>
-                        </div>
-                        <div class="card card-body collapse" id="productForm">
-                            <div class="form-group row">
-                                <label for="name" class="col-sm-4 col-form-label">Name</label>
-                                <input id="id" type="hidden" v-model="product_id">
-                                <input class="form-control col-sm-8" id="name" placeholder="Play Station 4" type="text"
-                                    maxlength="50" v-model="product_name" />
-                            </div>
-                            <div class="form-group row">
-                                <label for="description" class="col col-sm-4">Description</label>
-                                <input class="form-control col-sm-8" id="description" placeholder="Video game console"
-                                    maxlength="100" type="text" v-model="product_description" />
-                            </div>
-                            <div class="form-group row">
-                                <label for="price" class="col col-sm-4">Price LPS</label>
-                                <input class="form-control col-sm-8" id="price" placeholder="100.00" type="number"
-                                    pattern='[0-9]+(\\.[0-9][0-9]?)?' min="1.00" max="100000.00" step="any"
-                                    v-model="product_price" />
-                            </div>
-                            <div class="form-group row">
-                                <label for="quantity" class="col col-sm-4">Quantity</label>
-                                <input class="form-control col-sm-8" id="quantity" placeholder="100.00" type="number"
-                                    pattern='[0-9]?' min="1" max="100000" step="1" v-model="product_quantity" />
-                            </div>
-                            <div class="form-group row">
-                                <label for="image" class="col col-sm-4">Image</label>
-                                <input class="form-control col-sm-8" id="image" placeholder="/img/product.png"
-                                    maxlength="100" type="text" v-model="product_image" />
-                            </div>
-                            <div class="form-group row">
-                                <label for="category" class="col col-sm-4">Category</label>
-                                <select class="form-control col-sm-8" id="category" placeholder="Category"
-                                    v-model="product_category_id">
-                                    <option disabled value="">Select a Category</option>
-                                    <option :selected="category.id === product_category_id" v-bind:value="category.id"
-                                        v-for="category in categories">{{
-                                    category.name }}
-                                    </option>
-                                </select>
-                            </div>
-                            <div class="form-group row">
-                                <div class="col col-sm-4"></div>
-                                <input class="btn btn-primary col col-sm-4" type="submit" value="Save">
-                                <div class="col col-sm-4"></div>
-                            </div>
-                        </div>
-                    </div>
-                </form>
+<body class="bg-light">
+  <div id="main">
+    <header>
+      <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm">
+        <div class="container">
+          <a class="navbar-brand font-weight-bold text-primary" th:href="@{/api/auth/products}">ProductHub</a>
+          <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarMain"
+            aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="navbarMain">
+            <ul class="navbar-nav mr-auto">
+              <li class="nav-item">
+                <a class="nav-link" th:href="@{/api/auth/categories}">Categories</a>
+              </li>
+              <li class="nav-item active">
+                <a class="nav-link font-weight-bold" th:href="@{/api/auth/products}">Products</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" th:href="@{/api/auth/users}">Users</a>
+              </li>
+            </ul>
+            <form class="form-inline my-2 my-lg-0 mr-lg-2" v-on:submit.prevent>
+              <input class="form-control form-control-sm mr-sm-2" type="search" v-model="searchQuery"
+                placeholder="Search products" aria-label="Search products">
+            </form>
+            <button type="button" class="btn btn-outline-danger btn-sm my-2 my-lg-0" data-toggle="modal" data-target="#SignOff">
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </nav>
+    </header>
 
-                <br><br>
-
-                <figure class="text-center">
-                    <div class="row mx-auto">
-                        <h3 class="col col-sm-6 h3">Filter Products By Category</h3>
-                        <select class="form-control col-sm-5" id="category" @change="OnChange" v-model="category_filter" placeholder="Category">
-                            <option value="">All Categories</option>
-                            <option :v-bind:value="category.id" v-for="category in categories">{{
-                                        category.name }}
-                            </option>
-                        </select>
-                    </div>
-
-                </figure>
-                <div class="row">
-                    <div class="col" v-for="product in products">
-                        <div class="card mt-3 mx-auto" style="width: 18rem;">
-                            <!-- <img src="..." class="card-img-top" alt="..."> -->
-                            <div aria-controls="productForm" aria-expanded="false" class="card-header"
-                                :data-target="'#productDetail' + product.id" data-toggle="collapse"
-                                style="cursor: pointer">
-                                <div class="float-left card-title"><strong>{{ product.name }}</strong></div>
-                                <div class="float-right">▼</div>
-                            </div>
-                            <div class="card card-body collapse" :id="'productDetail' + product.id">
-                                <p class="card-text"><strong>Description </strong>{{ product.description }}</p>
-                                <p class="card-text"><strong>Price </strong>L {{ product.price }}</p>
-                                <p class="card-text"><strong>Quantity </strong>{{ product.quantity }}</p>
-                                <p class="card-text"><strong>Category </strong>{{ product.category.name }}</p>
-                            </div>
-                            <button class="btn btn-primary m-2" v-on:click="editProduct(product)">Edit</button>
-                            <button class="btn btn-danger m-2" v-on:click="deleteProduct(product)">Delete</button>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-            <!-- Modal -->
-            <div class="modal fade" id="SignOff" tabindex="-1" role="dialog" aria-labelledby="SignOffLabel"
-                aria-hidden="true">
-                <div class="modal-dialog" role="document">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title" id="SignOffLabel">Sign Off</h5>
-                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
-                            </button>
-                        </div>
-                        <div class="modal-body">
-                            Are you sure you want to sign off?
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-dismiss="modal">No</button>
-                            <a th:href="@{/}"> <button type="button" class="btn btn-primary" v-on:click="SignOut()">Yes</button> </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <!-- Modal para mostrar detalles del producto -->
-        </main>
+    <div class="bg-white border-bottom py-2">
+      <div class="container">
+        <small class="text-muted d-block">
+          Public demo with synthetic data. Visitor data is shared and deleted periodically — do not enter real personal data.
+          <a href="https://github.com/benedetto597/SpringBoot-ProductByDepartment" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+        </small>
+      </div>
     </div>
-    <!-- Vue imports -->
-    <script src="https://cdn.jsdelivr.net/npm/vue@2.5.16/dist/vue.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 
-    <!-- Actual Vue.js script -->
-    <script>
-        var app = new Vue({
-            el: '#main',
-            data() {
-                return {
-                    product_id: null,
-                    product_name: null,
-                    product_description: null,
-                    product_price: null,
-                    product_quantity: null,
-                    product_image: null,
-                    product_category_id: null,
-                    products: null,
-                    product: null,
-                    filtered_products: [],
-                    categories: null,
-                    category_filter: null,
-                    prods: null,
-                }
-            },
-            mounted() {
-                this.getProducts();
-            },
-            methods: {
-                SignOut: function() {
-					axios
-						.post('/api/auth/signout')
-						.then(response => (console.log(response.data)));
-				},
-                OnChange(event){
-                    this.filtered_products = [];
-                    if (this.category_filter == null || this.category_filter == '' || this.category_filter == 'All Categories') {
-                        this.products = this.prods;
-                    } else {
-                        for (var i = 0; i < this.prods.length; i++) {
-                            if (this.prods[i].category.name.includes(this.category_filter)) {
-                                this.filtered_products.push(this.prods[i]);
-                            }
-                        }
-                        this.products = this.filtered_products;
-                    }
-                },
-                getFilteredProducts() {
-                    this.filtered_products = [];
-                    search_input = document.getElementById('search_input');
-                    search_btn = document.getElementById('search_btn');
+    <main class="container py-4">
+      <div v-if="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+        {{ errorMessage }}
+        <button type="button" class="close" v-on:click="errorMessage = ''" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
 
-                    if (search_input.value == '') {
-                        this.products = this.prods;
-                    } else {
-                        for (var i = 0; i < this.prods.length; i++) {
-                            if (this.prods[i].description.toLowerCase().includes(search_input.value
-                                    .toLowerCase())) {
-                                this.filtered_products.push(this.prods[i]);
-                            }
-                        }
-                        this.products = this.filtered_products;
-                    }
-                },
-                getProducts: function () {
-                    axios
-                        .get("/api/auth/product/getAllProducts")
-                        .then(response => (this.products = response.data, this.prods = response.data));
-                    axios
-                        .get("/api/auth/category/getAllCategories")
-                        .then(response => (this.categories = response.data));
-                },
-                getProductById: function (product) {
-                    axios
-                        .get("/api/auth/product/getProductById/" + product.id)
-                        .then(response => (this.product = response.data));
+      <form class="mb-4" v-on:submit.prevent="postProduct">
+        <div class="card shadow-sm">
+          <div class="card-header d-flex justify-content-between align-items-center" data-toggle="collapse"
+            data-target="#productForm" aria-controls="productForm" aria-expanded="false" style="cursor: pointer;">
+            <span class="font-weight-bold">{{ product_id ? 'Edit Product' : 'New Product' }}</span>
+            <span>&#9662;</span>
+          </div>
+          <div class="card-body collapse" id="productForm">
+            <div class="form-group row">
+              <label for="name" class="col-sm-3 col-form-label">Name</label>
+              <div class="col-sm-9">
+                <input class="form-control" id="name" placeholder="Product name" type="text" maxlength="60"
+                  v-model="product_name" required>
+              </div>
+            </div>
+            <div class="form-group row">
+              <label for="description" class="col-sm-3 col-form-label">Description</label>
+              <div class="col-sm-9">
+                <input class="form-control" id="description" placeholder="Short description" maxlength="255"
+                  type="text" v-model="product_description">
+              </div>
+            </div>
+            <div class="form-group row">
+              <label for="price" class="col-sm-3 col-form-label">Price</label>
+              <div class="col-sm-9">
+                <input class="form-control" id="price" placeholder="19.99" type="number" min="0" max="1000000"
+                  step="0.01" v-model.number="product_price" required>
+              </div>
+            </div>
+            <div class="form-group row">
+              <label for="quantity" class="col-sm-3 col-form-label">Quantity</label>
+              <div class="col-sm-9">
+                <input class="form-control" id="quantity" placeholder="10" type="number" min="0" max="1000000"
+                  step="1" v-model.number="product_quantity" required>
+              </div>
+            </div>
+            <div class="form-group row">
+              <label for="image" class="col-sm-3 col-form-label">Image</label>
+              <div class="col-sm-9">
+                <select class="form-control" id="image" v-model="product_image">
+                  <option value="">No image</option>
+                  <option v-for="img in imageOptions" :key="img.value" :value="img.value">{{ img.label }}</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group row">
+              <label for="category" class="col-sm-3 col-form-label">Category</label>
+              <div class="col-sm-9">
+                <select class="form-control" id="category" v-model="product_category_id" required>
+                  <option disabled value="">Select a Category</option>
+                  <option v-for="category in categories" :key="category.id" :value="category.id">
+                    {{ category.name }}
+                  </option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group row mb-0">
+              <div class="col-sm-9 offset-sm-3">
+                <button class="btn btn-primary mr-2" type="submit">{{ product_id ? 'Update' : 'Save' }}</button>
+                <button v-if="product_id" class="btn btn-secondary" type="button" v-on:click="resetForm">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
 
-                },
-                postProduct: function (event) {
-                    // Creating
-                    category = this.categories.find(category => category.id == this.product_category_id);
-                    if (this.product_id == '' || this.product_id == null) {
-                        axios
-                            .post("/api/auth/product/createProduct", {
-                                "name": this.product_name,
-                                "description": this.product_description,
-                                "price": this.product_price,
-                                "quantity": this.product_quantity,
-                                "image": this.product_image,
-                                "category": category,
-                            })
-                            .then(savedProduct => {
-                                this.product_name = '';
-                                this.product_description = '';
-                                this.product_price = '';
-                                this.product_quantity = '';
-                                this.product_image = '';
-                                this.product_image = '';
-                                this.product_category_id = '';
-                                this.getProducts();
-                            })
-                    } else { // Updating
-                        axios
-                            .put("/api/auth/product/updateProduct/" + this.product_id, {
-                                "name": this.product_name,
-                                "description": this.product_description,
-                                "price": this.product_price,
-                                "quantity": this.product_quantity,
-                                "image": this.product_image,
-                                "category": category,
-                            })
-                            .then(savedProduct => {
-                                this.getProducts();
-                                this.product_name = '';
-                                this.product_description = '';
-                                this.product_price = '';
-                                this.product_quantity = '';
-                                this.product_image = '';
-                                this.product_id = '';
-                                this.product_category_id = '';
-                            })
-                    }
-                },
-                editProduct: function (product) {
-                    this.product_id = product.id;
-                    this.product_name = product.name;
-                    this.product_description = product.description;
-                    this.product_price = product.price;
-                    this.product_quantity = product.quantity;
-                    this.product_image = product.image;
-                    this.product_category_id = product.category.id;
-                    document.getElementById('productForm')
-                        .setAttribute("class", document.getElementById('productForm').getAttribute(
-                                "class") +
-                            " show");
-                },
-                deleteProduct: async function (product) {
-                    await axios
-                        .delete("/api/auth/product/deleteProduct/" + product.id);
-                    this.getProducts();
-                }
-            }
-        })
-    </script>
+      <div class="row align-items-center mb-3">
+        <div class="col-12 col-md-6 mb-2 mb-md-0">
+          <h2 class="h4 mb-0">Products Catalog</h2>
+        </div>
+        <div class="col-12 col-md-6">
+          <select class="form-control" aria-label="Filter by category" v-model="category_filter">
+            <option value="">All Categories</option>
+            <option v-for="category in categories" :key="category.id" :value="category.id">
+              {{ category.name }}
+            </option>
+          </select>
+        </div>
+      </div>
 
+      <div v-if="filteredProducts.length === 0" class="alert alert-light border text-center">
+        No products match the current filter.
+      </div>
 
-    <!-- JS, Popper.js, and jQuery -->
-    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"
-        integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous">
-    </script>
-    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"
-        integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN" crossorigin="anonymous">
-    </script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"
-        integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous">
-    </script>
+      <div class="row">
+        <div class="col-12 col-sm-6 col-lg-4 mb-4" v-for="product in filteredProducts" :key="product.id">
+          <div class="card h-100 shadow-sm">
+            <img :src="product.image || '/img/general.svg'" class="card-img-top" :alt="product.name"
+              style="height: 140px; object-fit: cover;">
+            <div class="card-body d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <h3 class="h6 card-title mb-0 font-weight-bold">{{ product.name }}</h3>
+                <span v-if="product.seed" class="badge badge-info ml-2">demo</span>
+              </div>
+              <p class="card-text text-muted small flex-grow-1">{{ product.description }}</p>
+              <ul class="list-unstyled small mb-3">
+                <li><strong>Price:</strong> ${{ formatPrice(product.price) }}</li>
+                <li><strong>Quantity:</strong> {{ product.quantity }}</li>
+                <li><strong>Category:</strong> {{ product.category ? product.category.name : '' }}</li>
+              </ul>
+              <div class="d-flex">
+                <button class="btn btn-outline-primary btn-sm flex-fill mr-2" type="button"
+                  :disabled="product.seed" v-on:click="editProduct(product)">Edit</button>
+                <button class="btn btn-outline-danger btn-sm flex-fill" type="button"
+                  :disabled="product.seed" v-on:click="deleteProduct(product)">Delete</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div class="modal fade" id="SignOff" tabindex="-1" role="dialog" aria-labelledby="SignOffLabel" aria-hidden="true">
+      <div class="modal-dialog" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="SignOffLabel">Sign Out</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">Are you sure you want to sign out?</div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">No</button>
+            <button type="button" class="btn btn-danger" v-on:click="signOut">Yes</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/axios@1.7.7/dist/axios.min.js"></script>
+  <script>
+    axios.interceptors.response.use(
+      function (response) { return response; },
+      function (error) {
+        if (error.response && error.response.status === 401) {
+          window.location.href = '/';
+        }
+        return Promise.reject(error);
+      }
+    );
+
+    new Vue({
+      el: '#main',
+      data: function () {
+        return {
+          product_id: null,
+          product_name: '',
+          product_description: '',
+          product_price: 0,
+          product_quantity: 0,
+          product_image: '/img/general.svg',
+          product_category_id: '',
+          products: [],
+          categories: [],
+          category_filter: '',
+          searchQuery: '',
+          errorMessage: '',
+          imageOptions: [
+            { label: 'Electronics', value: '/img/electronics.svg' },
+            { label: 'Home', value: '/img/home.svg' },
+            { label: 'Kitchen', value: '/img/kitchen.svg' },
+            { label: 'Outdoor', value: '/img/outdoor.svg' },
+            { label: 'Office', value: '/img/office.svg' },
+            { label: 'General', value: '/img/general.svg' }
+          ]
+        };
+      },
+      computed: {
+        filteredProducts: function () {
+          var self = this;
+          var q = (self.searchQuery || '').trim().toLowerCase();
+          return self.products.filter(function (p) {
+            var matchesCategory = !self.category_filter ||
+              (p.category && String(p.category.id) === String(self.category_filter));
+            var matchesQuery = !q ||
+              (p.name && p.name.toLowerCase().indexOf(q) !== -1) ||
+              (p.description && p.description.toLowerCase().indexOf(q) !== -1);
+            return matchesCategory && matchesQuery;
+          });
+        }
+      },
+      mounted: function () {
+        this.loadData();
+      },
+      methods: {
+        formatPrice: function (value) {
+          var num = Number(value);
+          return isNaN(num) ? '0.00' : num.toFixed(2);
+        },
+        extractError: function (err, fallback) {
+          if (err.response && err.response.data && err.response.data.message) {
+            return err.response.data.message;
+          }
+          return fallback;
+        },
+        signOut: function () {
+          axios.post('/api/auth/signout').finally(function () {
+            window.location.href = '/';
+          });
+        },
+        loadData: function () {
+          var self = this;
+          axios.get('/api/auth/product/getAllProducts')
+            .then(function (res) { self.products = res.data; })
+            .catch(function (err) { self.errorMessage = self.extractError(err, 'Failed to load products.'); });
+          axios.get('/api/auth/category/getAllCategories')
+            .then(function (res) { self.categories = res.data; })
+            .catch(function (err) { self.errorMessage = self.extractError(err, 'Failed to load categories.'); });
+        },
+        resetForm: function () {
+          this.product_id = null;
+          this.product_name = '';
+          this.product_description = '';
+          this.product_price = 0;
+          this.product_quantity = 0;
+          this.product_image = '/img/general.svg';
+          this.product_category_id = '';
+        },
+        postProduct: function () {
+          var self = this;
+          self.errorMessage = '';
+          var payload = {
+            name: self.product_name,
+            description: self.product_description,
+            price: Number(self.product_price),
+            quantity: Number(self.product_quantity),
+            image: self.product_image || '',
+            category: { id: Number(self.product_category_id) }
+          };
+          var req = self.product_id
+            ? axios.put('/api/auth/product/updateProduct/' + self.product_id, payload)
+            : axios.post('/api/auth/product/createProduct', payload);
+
+          req.then(function () {
+            self.resetForm();
+            self.loadData();
+          }).catch(function (err) {
+            self.errorMessage = self.extractError(err, 'Could not save product.');
+          });
+        },
+        editProduct: function (product) {
+          if (product.seed) { return; }
+          this.product_id = product.id;
+          this.product_name = product.name;
+          this.product_description = product.description || '';
+          this.product_price = product.price;
+          this.product_quantity = product.quantity;
+          this.product_image = product.image || '';
+          this.product_category_id = product.category ? product.category.id : '';
+          var el = document.getElementById('productForm');
+          if (el && !el.classList.contains('show')) {
+            el.classList.add('show');
+          }
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+        deleteProduct: function (product) {
+          var self = this;
+          if (product.seed) { return; }
+          self.errorMessage = '';
+          axios.delete('/api/auth/product/deleteProduct/' + product.id)
+            .then(function () { self.loadData(); })
+            .catch(function (err) { self.errorMessage = self.extractError(err, 'Could not delete product.'); });
+        }
+      }
+    });
+  </script>
+
+  <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js" integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN" crossorigin="anonymous"></script>
+  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
 </body>
 
 </html>

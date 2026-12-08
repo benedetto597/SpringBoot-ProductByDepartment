@@ -1,0 +1,11 @@
+.git
+.gitignore
+.cgm
+.vscode
+target
+.env
+.env.*
+docker-compose.yml
+README.md
+LICENSE
+*.md

@@ -1,208 +1,235 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 
 <head>
-	<meta charset="ISO-8859-1" content="text/html; charset=UTF-8">
-	<title>Products</title>
-	<!-- CSS only -->
-	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
-		integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <link rel="icon" href="data:,">
+  <title>Categories — ProductHub</title>
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
 </head>
 
-<body>
-	<header>
-		<nav class="navbar navbar-expand-lg navbar-light bg-light fixed-top">
-			<img class="mx-3"
-				src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Mastercard_2019_logo.svg/1200px-Mastercard_2019_logo.svg.png"
-				alt="" width="90" height="50">
-			<button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarTogglerDemo03"
-				aria-controls="navbarTogglerDemo03" aria-expanded="false" aria-label="Toggle navigation">
-				<span class="navbar-toggler-icon"></span>
-			</button>
-			<div class="collapse navbar-collapse" id="navbarTogglerDemo03">
-				<ul class="navbar-nav mr-auto mt-2 mt-lg-0">
-					<li class="nav-item active">
-						<a class="nav-link" th:href="@{/api/auth/categories}">Categories<span
-								class="sr-only">(current)</span></a>
-					</li>
-					<li class="nav-item active">
-						<a class="nav-link" th:href="@{/api/auth/products}">Products<span class="sr-only"></span></a>
-					</li>
-					<li class="nav-item active">
-						<a class="nav-link" th:href="@{/api/auth/users}">Users<span class="sr-only"></span></a>
-					</li>
-				</ul>
-				<div class="text-end">
-					<a type="button" class="btn btn-danger me-2" data-toggle="modal" data-target="#SignOff">Sing Out</a>
-				</div>
-			</div>
-		</nav>
-	</header>
-	<main class="form-signin w-60 m-auto" id="main">
-		<div class="container mx-auto">
-			<form style="margin-top:7rem" v-on:submit.prevent="postCategory">
-				<div class="card mb-auto">
-					<div aria-controls="categoryForm" aria-expanded="false" class="card-header"
-						data-target="#categoryForm" data-toggle="collapse" style="cursor: pointer">
-						<div class="float-left">New/Edit Category</div>
-						<div class="float-right">▼</div>
-					</div>
-					<div class="card card-body collapse" id="categoryForm">
-						<div class="form-group row">
-							<label for="name" class="col-sm-4 col-form-label">Name</label>
-							<input id="id" type="hidden" v-model="category_id">
-							<input class="form-control col-sm-8" id="name" placeholder="Food" type="text" maxlength="50"
-								v-model="category_name" />
-						</div>
-						<div class="form-group row">
-							<label for="description" class="col col-sm-4">Description</label>
-							<input class="form-control col-sm-8" id="description" placeholder="Food Category" maxlength="100"
-								type="text" v-model="category_description" />
-						</div>
-						<div class="form-group row">
-							<div class="col col-sm-4"></div>
-							<input class="btn btn-primary col col-sm-4" type="submit" value="Save">
-							<div class="col col-sm-4"></div>
-						</div>
-					</div>
-				</div>
-			</form>
+<body class="bg-light">
+  <div id="main">
+    <header>
+      <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm">
+        <div class="container">
+          <a class="navbar-brand font-weight-bold text-primary" th:href="@{/api/auth/products}">ProductHub</a>
+          <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarMain"
+            aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="navbarMain">
+            <ul class="navbar-nav mr-auto">
+              <li class="nav-item active">
+                <a class="nav-link font-weight-bold" th:href="@{/api/auth/categories}">Categories</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" th:href="@{/api/auth/products}">Products</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" th:href="@{/api/auth/users}">Users</a>
+              </li>
+            </ul>
+            <button type="button" class="btn btn-outline-danger btn-sm my-2 my-lg-0" data-toggle="modal" data-target="#SignOff">
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </nav>
+    </header>
 
-			<br><br>
-			<figure class="text-center">
-				<h2 class="h2">All Categories</h2>
-			</figure>
-			<table class="table table-striped table-bordered">
-				<thead>
-					<tr>
-						<th>Name</th>
-						<th>Description</th>
-						<th>Actions</th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr v-for="category in categories">
-						<td>{{ category.name }}</td>
-						<td>{{ category.description }}</td>
-						<td>
-							<button class="btn btn-primary" v-on:click="editCategory(category)">Edit</button>
-							<button class="btn btn-danger" v-on:click="deleteCategory(category)">Delete</button>
-						</td>
-					</tr>
-				</tbody>
-			</table>
-		</div>
-		<!-- Modal -->
-		<div class="modal fade" id="SignOff" tabindex="-1" role="dialog" aria-labelledby="SignOffLabel"
-			aria-hidden="true">
-			<div class="modal-dialog" role="document">
-				<div class="modal-content">
-					<div class="modal-header">
-						<h5 class="modal-title" id="SignOffLabel">Sign Off</h5>
-						<button type="button" class="close" data-dismiss="modal" aria-label="Close">
-							<span aria-hidden="true">&times;</span>
-						</button>
-					</div>
-					<div class="modal-body">
-						Are you sure you want to sign off?
-					</div>
-					<div class="modal-footer">
-						<button type="button" class="btn btn-secondary" data-dismiss="modal">No</button>
-						<a th:href="@{/}"> <button type="button" class="btn btn-primary" v-on:click="SignOut()">Yes</button> </a>
-					</div>
-				</div>
-			</div>
-		</div>
-	</main>
+    <div class="bg-white border-bottom py-2">
+      <div class="container">
+        <small class="text-muted d-block">
+          Public demo with synthetic data. Visitor data is shared and deleted periodically — do not enter real personal data.
+          <a href="https://github.com/benedetto597/SpringBoot-ProductByDepartment" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+        </small>
+      </div>
+    </div>
 
-	<!-- Vue imports -->
-	<script src="https://cdn.jsdelivr.net/npm/vue@2.5.16/dist/vue.js"></script>
-	<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <main class="container py-4">
+      <div v-if="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+        {{ errorMessage }}
+        <button type="button" class="close" v-on:click="errorMessage = ''" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
 
-	<!-- Actual Vue.js script -->
-	<script>
-		var app = new Vue({
-			el: '#main',
-			data() {
-				return {
-					category_id: null,
-					category_name: null,
-					category_description: null,
-					categories: null,
-				}
-			},
-			mounted() {
-				this.getCategories();
-			},
-			methods: {
-				SignOut: function() {
-					axios
-						.post('/api/auth/signout')
-						.then(response => (console.log(response.data)));
-				},
-				getCategories: function () {
-					axios
-						.get("/api/auth/category/getAllCategories")
-						.then(response => (this.categories = response.data));
-				},
-				postCategory: function (event) {
-					// Creating
-					if (this.category_id == '' || this.category_id == null) {
-						axios
-							.post("/api/auth/category/createCategory", {
-								"name": this.category_name,
-								"description": this.category_description,
-							})
-							.then(savedCategory => {
-								this.categories.push(savedCategory.data);
-								this.category_name = '';
-								this.category_description = '';
-								this.category_id = '';
-								this.getCategories();
-							})
-					} else { // Updating
-						axios
-							.put("/api/auth/category/updateCategory/" + this.category_id, {
-								"name": this.category_name,
-								"description": this.category_description,
-							})
-							.then(savedCategory => {
-								this.getCategories();
-								this.category_name = '';
-								this.category_description = '';
-								this.category_id = '';
-							})
-					}
-				},
-				editCategory: function (category) {
-					this.category_id = category.id;
-					this.category_name = category.name;
-					this.category_description = category.description;
-					document.getElementById('categoryForm')
-						.setAttribute("class", document.getElementById('categoryForm').getAttribute("class") +
-							" show");
-				},
-				deleteCategory: async function (category) {
-					await axios
-						.delete("/api/auth/category/deleteCategory/" + category.id);
-					this.getCategories();
-				}
-			}
-		})
-	</script>
+      <form class="mb-4" v-on:submit.prevent="postCategory">
+        <div class="card shadow-sm">
+          <div class="card-header d-flex justify-content-between align-items-center" data-toggle="collapse"
+            data-target="#categoryForm" aria-controls="categoryForm" aria-expanded="false" style="cursor: pointer;">
+            <span class="font-weight-bold">{{ category_id ? 'Edit Category' : 'New Category' }}</span>
+            <span>&#9662;</span>
+          </div>
+          <div class="card-body collapse" id="categoryForm">
+            <div class="form-group row">
+              <label for="name" class="col-sm-3 col-form-label">Name</label>
+              <div class="col-sm-9">
+                <input class="form-control" id="name" placeholder="Category name" type="text" maxlength="60"
+                  v-model="category_name" required>
+              </div>
+            </div>
+            <div class="form-group row">
+              <label for="description" class="col-sm-3 col-form-label">Description</label>
+              <div class="col-sm-9">
+                <input class="form-control" id="description" placeholder="Short description" maxlength="255"
+                  type="text" v-model="category_description">
+              </div>
+            </div>
+            <div class="form-group row mb-0">
+              <div class="col-sm-9 offset-sm-3">
+                <button class="btn btn-primary mr-2" type="submit">{{ category_id ? 'Update' : 'Save' }}</button>
+                <button v-if="category_id" class="btn btn-secondary" type="button" v-on:click="resetForm">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
 
+      <h2 class="h4 mb-3">All Categories</h2>
+      <div class="table-responsive bg-white rounded shadow-sm">
+        <table class="table table-striped table-bordered mb-0">
+          <thead class="thead-light">
+            <tr>
+              <th>Name</th>
+              <th>Description</th>
+              <th style="width: 150px;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="category in categories" :key="category.id">
+              <td>
+                {{ category.name }}
+                <span v-if="category.seed" class="badge badge-info ml-1">demo</span>
+              </td>
+              <td>{{ category.description }}</td>
+              <td>
+                <button class="btn btn-outline-primary btn-sm mr-1 mb-1" type="button"
+                  :disabled="category.seed" v-on:click="editCategory(category)">Edit</button>
+                <button class="btn btn-outline-danger btn-sm mb-1" type="button"
+                  :disabled="category.seed" v-on:click="deleteCategory(category)">Delete</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
 
-	<!-- JS, Popper.js, and jQuery -->
-	<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"
-		integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous">
-	</script>
-	<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"
-		integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN" crossorigin="anonymous">
-	</script>
-	<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"
-		integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous">
-	</script>
+    <div class="modal fade" id="SignOff" tabindex="-1" role="dialog" aria-labelledby="SignOffLabel" aria-hidden="true">
+      <div class="modal-dialog" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="SignOffLabel">Sign Out</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">Are you sure you want to sign out?</div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">No</button>
+            <button type="button" class="btn btn-danger" v-on:click="signOut">Yes</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/axios@1.7.7/dist/axios.min.js"></script>
+  <script>
+    axios.interceptors.response.use(
+      function (response) { return response; },
+      function (error) {
+        if (error.response && error.response.status === 401) {
+          window.location.href = '/';
+        }
+        return Promise.reject(error);
+      }
+    );
+
+    new Vue({
+      el: '#main',
+      data: function () {
+        return {
+          category_id: null,
+          category_name: '',
+          category_description: '',
+          categories: [],
+          errorMessage: ''
+        };
+      },
+      mounted: function () {
+        this.getCategories();
+      },
+      methods: {
+        extractError: function (err, fallback) {
+          if (err.response && err.response.data && err.response.data.message) {
+            return err.response.data.message;
+          }
+          return fallback;
+        },
+        signOut: function () {
+          axios.post('/api/auth/signout').finally(function () {
+            window.location.href = '/';
+          });
+        },
+        resetForm: function () {
+          this.category_id = null;
+          this.category_name = '';
+          this.category_description = '';
+        },
+        getCategories: function () {
+          var self = this;
+          axios.get('/api/auth/category/getAllCategories')
+            .then(function (res) { self.categories = res.data; })
+            .catch(function (err) { self.errorMessage = self.extractError(err, 'Failed to load categories.'); });
+        },
+        postCategory: function () {
+          var self = this;
+          self.errorMessage = '';
+          var payload = {
+            name: self.category_name,
+            description: self.category_description
+          };
+          var req = self.category_id
+            ? axios.put('/api/auth/category/updateCategory/' + self.category_id, payload)
+            : axios.post('/api/auth/category/createCategory', payload);
+
+          req.then(function () {
+            self.resetForm();
+            self.getCategories();
+          }).catch(function (err) {
+            self.errorMessage = self.extractError(err, 'Could not save category.');
+          });
+        },
+        editCategory: function (category) {
+          if (category.seed) { return; }
+          this.category_id = category.id;
+          this.category_name = category.name;
+          this.category_description = category.description || '';
+          var el = document.getElementById('categoryForm');
+          if (el && !el.classList.contains('show')) {
+            el.classList.add('show');
+          }
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+        deleteCategory: function (category) {
+          var self = this;
+          if (category.seed) { return; }
+          self.errorMessage = '';
+          axios.delete('/api/auth/category/deleteCategory/' + category.id)
+            .then(function () { self.getCategories(); })
+            .catch(function (err) { self.errorMessage = self.extractError(err, 'Could not delete category.'); });
+        }
+      }
+    });
+  </script>
+
+  <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js" integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN" crossorigin="anonymous"></script>
+  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
 </body>
 
 </html>
