@@ -5,6 +5,11 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1)
 ![Vue.js](https://img.shields.io/badge/Vue.js-2.7.16-4FC08D)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://producthub-demo.onrender.com)
+
+🔗 **Live demo:** https://producthub-demo.onrender.com
+
+![ProductHub product catalog in the public demo](docs/assets/demo.jpg)
 
 **ProductHub** is a full-stack web application for managing a department store catalog of **categories**, **products**, and **users**. It runs as a single Docker container backed by PostgreSQL, combining a Spring Boot REST API, Spring Security JWT cookie authentication, Spring Data JPA, and Thymeleaf views enhanced with Vue 2, Axios, and Bootstrap 4.
 
