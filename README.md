@@ -9,7 +9,7 @@
 
 🔗 **Live demo:** https://producthub-demo.onrender.com
 
-![ProductHub product catalog in the public demo](docs/assets/demo.jpg)
+![ProductHub products page with sample data](docs/assets/demo.jpg)
 
 **ProductHub** is a full-stack web application for managing a department store catalog of **categories**, **products**, and **users**. It runs as a single Docker container backed by PostgreSQL, combining a Spring Boot REST API, Spring Security JWT cookie authentication, Spring Data JPA, and Thymeleaf views enhanced with Vue 2, Axios, and Bootstrap 4.
 
