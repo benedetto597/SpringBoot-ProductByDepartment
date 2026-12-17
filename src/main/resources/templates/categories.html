@@ -7,14 +7,16 @@
   <link rel="icon" href="data:,">
   <title>Categories — ProductHub</title>
   <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
+  <link rel="stylesheet" th:href="@{/css/demo-kit.css}">
+  <link rel="stylesheet" th:href="@{/css/producthub.css}">
 </head>
 
-<body class="bg-light">
+<body>
   <div id="main">
     <header>
-      <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm">
-        <div class="container">
-          <a class="navbar-brand font-weight-bold text-primary" th:href="@{/api/auth/products}">ProductHub</a>
+      <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="dk-wrap">
+          <a class="navbar-brand" th:href="@{/api/auth/products}">ProductHub</a>
           <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarMain"
             aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
@@ -22,7 +24,7 @@
           <div class="collapse navbar-collapse" id="navbarMain">
             <ul class="navbar-nav mr-auto">
               <li class="nav-item active">
-                <a class="nav-link font-weight-bold" th:href="@{/api/auth/categories}">Categories</a>
+                <a class="nav-link" th:href="@{/api/auth/categories}">Categories</a>
               </li>
               <li class="nav-item">
                 <a class="nav-link" th:href="@{/api/auth/products}">Products</a>
@@ -31,24 +33,26 @@
                 <a class="nav-link" th:href="@{/api/auth/users}">Users</a>
               </li>
             </ul>
-            <button type="button" class="btn btn-outline-danger btn-sm my-2 my-lg-0" data-toggle="modal" data-target="#SignOff">
-              Sign Out
-            </button>
+            <div class="ph-nav-actions">
+              <button type="button" class="btn btn-outline-danger btn-sm" data-toggle="modal" data-target="#SignOff">
+                Sign out
+              </button>
+            </div>
           </div>
         </div>
       </nav>
     </header>
 
-    <div class="bg-white border-bottom py-2">
-      <div class="container">
-        <small class="text-muted d-block">
-          Public demo with synthetic data. Visitor data is shared and deleted periodically — do not enter real personal data.
+    <div class="ph-demo-strip">
+      <div class="dk-wrap">
+        <p>
+          Public demo with synthetic data. Visitor data is shared and deleted periodically. Do not enter real personal data.
           <a href="https://github.com/benedetto597/SpringBoot-ProductByDepartment" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
-        </small>
+        </p>
       </div>
     </div>
 
-    <main class="container py-4">
+    <main class="dk-wrap ph-app-main">
       <div v-if="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
         {{ errorMessage }}
         <button type="button" class="close" v-on:click="errorMessage = ''" aria-label="Close">
@@ -56,64 +60,68 @@
         </button>
       </div>
 
-      <form class="mb-4" v-on:submit.prevent="postCategory">
-        <div class="card shadow-sm">
-          <div class="card-header d-flex justify-content-between align-items-center" data-toggle="collapse"
-            data-target="#categoryForm" aria-controls="categoryForm" aria-expanded="false" style="cursor: pointer;">
-            <span class="font-weight-bold">{{ category_id ? 'Edit Category' : 'New Category' }}</span>
-            <span>&#9662;</span>
-          </div>
-          <div class="card-body collapse" id="categoryForm">
-            <div class="form-group row">
-              <label for="name" class="col-sm-3 col-form-label">Name</label>
-              <div class="col-sm-9">
-                <input class="form-control" id="name" placeholder="Category name" type="text" maxlength="60"
+      <div class="ph-page-head">
+        <h1>Categories</h1>
+        <button type="button" class="dk-btn dk-btn--primary" data-toggle="collapse"
+          data-target="#categoryForm" aria-controls="categoryForm" aria-expanded="false">
+          {{ category_id ? 'Edit category' : 'New category' }}
+        </button>
+      </div>
+
+      <div class="collapse ph-form-collapse" id="categoryForm">
+        <div class="dk-panel">
+          <form v-on:submit.prevent="postCategory">
+            <div class="ph-form-grid">
+              <div class="dk-field">
+                <label for="name">Name</label>
+                <input class="dk-input" id="name" placeholder="Category name" type="text" maxlength="60"
                   v-model="category_name" required>
               </div>
-            </div>
-            <div class="form-group row">
-              <label for="description" class="col-sm-3 col-form-label">Description</label>
-              <div class="col-sm-9">
-                <input class="form-control" id="description" placeholder="Short description" maxlength="255"
+              <div class="dk-field">
+                <label for="description">Description</label>
+                <input class="dk-input" id="description" placeholder="Short description" maxlength="255"
                   type="text" v-model="category_description">
               </div>
             </div>
-            <div class="form-group row mb-0">
-              <div class="col-sm-9 offset-sm-3">
-                <button class="btn btn-primary mr-2" type="submit">{{ category_id ? 'Update' : 'Save' }}</button>
-                <button v-if="category_id" class="btn btn-secondary" type="button" v-on:click="resetForm">Cancel</button>
-              </div>
+            <div class="ph-form-actions">
+              <button class="dk-btn dk-btn--primary" type="submit">{{ category_id ? 'Update' : 'Save' }}</button>
+              <button v-if="category_id" class="dk-btn" type="button" v-on:click="resetForm">Cancel</button>
             </div>
-          </div>
+          </form>
         </div>
-      </form>
+      </div>
 
-      <h2 class="h4 mb-3">All Categories</h2>
-      <div class="table-responsive bg-white rounded shadow-sm">
-        <table class="table table-striped table-bordered mb-0">
-          <thead class="thead-light">
-            <tr>
-              <th>Name</th>
-              <th>Description</th>
-              <th style="width: 150px;">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="category in categories" :key="category.id">
-              <td>
-                {{ category.name }}
-                <span v-if="category.seed" class="badge badge-info ml-1">demo</span>
-              </td>
-              <td>{{ category.description }}</td>
-              <td>
-                <button class="btn btn-outline-primary btn-sm mr-1 mb-1" type="button"
-                  :disabled="category.seed" v-on:click="editCategory(category)">Edit</button>
-                <button class="btn btn-outline-danger btn-sm mb-1" type="button"
-                  :disabled="category.seed" v-on:click="deleteCategory(category)">Delete</button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="dk-panel dk-panel--table">
+        <div class="dk-table-scroll">
+          <table class="dk-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="category in categories" :key="category.id">
+                <td>
+                  <span class="ph-cell-name">
+                    <span>{{ category.name }}</span>
+                    <span v-if="category.seed" class="badge badge-info">demo</span>
+                  </span>
+                </td>
+                <td class="dk-muted">{{ category.description }}</td>
+                <td>
+                  <div class="ph-table-actions">
+                    <button class="dk-btn dk-btn--ghost dk-btn--sm" type="button"
+                      :disabled="category.seed" v-on:click="editCategory(category)">Edit</button>
+                    <button class="dk-btn dk-btn--ghost-danger dk-btn--sm" type="button"
+                      :disabled="category.seed" v-on:click="deleteCategory(category)">Delete</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </main>
 
@@ -121,7 +129,7 @@
       <div class="modal-dialog" role="document">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title" id="SignOffLabel">Sign Out</h5>
+            <h5 class="modal-title" id="SignOffLabel">Sign out</h5>
             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
               <span aria-hidden="true">&times;</span>
             </button>
@@ -135,6 +143,8 @@
       </div>
     </div>
   </div>
+
+  <footer class="dk-footer"><div class="dk-wrap">ProductHub by <a href="https://github.com/benedetto597">Edgar Benedetto</a>. <a href="https://github.com/benedetto597/SpringBoot-ProductByDepartment">Source on GitHub</a>.</div></footer>
 
   <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/axios@1.7.7/dist/axios.min.js"></script>
