@@ -7,14 +7,16 @@
   <link rel="icon" href="data:,">
   <title>Products — ProductHub</title>
   <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
+  <link rel="stylesheet" th:href="@{/css/demo-kit.css}">
+  <link rel="stylesheet" th:href="@{/css/producthub.css}">
 </head>
 
-<body class="bg-light">
+<body>
   <div id="main">
     <header>
-      <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm">
-        <div class="container">
-          <a class="navbar-brand font-weight-bold text-primary" th:href="@{/api/auth/products}">ProductHub</a>
+      <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="dk-wrap">
+          <a class="navbar-brand" th:href="@{/api/auth/products}">ProductHub</a>
           <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarMain"
             aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
@@ -25,34 +27,32 @@
                 <a class="nav-link" th:href="@{/api/auth/categories}">Categories</a>
               </li>
               <li class="nav-item active">
-                <a class="nav-link font-weight-bold" th:href="@{/api/auth/products}">Products</a>
+                <a class="nav-link" th:href="@{/api/auth/products}">Products</a>
               </li>
               <li class="nav-item">
                 <a class="nav-link" th:href="@{/api/auth/users}">Users</a>
               </li>
             </ul>
-            <form class="form-inline my-2 my-lg-0 mr-lg-2" v-on:submit.prevent>
-              <input class="form-control form-control-sm mr-sm-2" type="search" v-model="searchQuery"
-                placeholder="Search products" aria-label="Search products">
-            </form>
-            <button type="button" class="btn btn-outline-danger btn-sm my-2 my-lg-0" data-toggle="modal" data-target="#SignOff">
-              Sign Out
-            </button>
+            <div class="ph-nav-actions">
+              <button type="button" class="btn btn-outline-danger btn-sm" data-toggle="modal" data-target="#SignOff">
+                Sign out
+              </button>
+            </div>
           </div>
         </div>
       </nav>
     </header>
 
-    <div class="bg-white border-bottom py-2">
-      <div class="container">
-        <small class="text-muted d-block">
-          Public demo with synthetic data. Visitor data is shared and deleted periodically — do not enter real personal data.
+    <div class="ph-demo-strip">
+      <div class="dk-wrap">
+        <p>
+          Public demo with synthetic data. Visitor data is shared and deleted periodically. Do not enter real personal data.
           <a href="https://github.com/benedetto597/SpringBoot-ProductByDepartment" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
-        </small>
+        </p>
       </div>
     </div>
 
-    <main class="container py-4">
+    <main class="dk-wrap ph-app-main">
       <div v-if="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
         {{ errorMessage }}
         <button type="button" class="close" v-on:click="errorMessage = ''" aria-label="Close">
@@ -60,115 +60,107 @@
         </button>
       </div>
 
-      <form class="mb-4" v-on:submit.prevent="postProduct">
-        <div class="card shadow-sm">
-          <div class="card-header d-flex justify-content-between align-items-center" data-toggle="collapse"
-            data-target="#productForm" aria-controls="productForm" aria-expanded="false" style="cursor: pointer;">
-            <span class="font-weight-bold">{{ product_id ? 'Edit Product' : 'New Product' }}</span>
-            <span>&#9662;</span>
-          </div>
-          <div class="card-body collapse" id="productForm">
-            <div class="form-group row">
-              <label for="name" class="col-sm-3 col-form-label">Name</label>
-              <div class="col-sm-9">
-                <input class="form-control" id="name" placeholder="Product name" type="text" maxlength="60"
+      <div class="ph-page-head">
+        <h1>Products</h1>
+        <button type="button" class="dk-btn dk-btn--primary" data-toggle="collapse"
+          data-target="#productForm" aria-controls="productForm" aria-expanded="false">
+          {{ product_id ? 'Edit Product' : 'New Product' }}
+        </button>
+      </div>
+
+      <div class="collapse ph-form-collapse" id="productForm">
+        <div class="dk-panel">
+          <form v-on:submit.prevent="postProduct">
+            <div class="ph-form-grid">
+              <div class="dk-field">
+                <label for="name">Name</label>
+                <input class="dk-input" id="name" placeholder="Product name" type="text" maxlength="60"
                   v-model="product_name" required>
               </div>
-            </div>
-            <div class="form-group row">
-              <label for="description" class="col-sm-3 col-form-label">Description</label>
-              <div class="col-sm-9">
-                <input class="form-control" id="description" placeholder="Short description" maxlength="255"
-                  type="text" v-model="product_description">
-              </div>
-            </div>
-            <div class="form-group row">
-              <label for="price" class="col-sm-3 col-form-label">Price</label>
-              <div class="col-sm-9">
-                <input class="form-control" id="price" placeholder="19.99" type="number" min="0" max="1000000"
-                  step="0.01" v-model.number="product_price" required>
-              </div>
-            </div>
-            <div class="form-group row">
-              <label for="quantity" class="col-sm-3 col-form-label">Quantity</label>
-              <div class="col-sm-9">
-                <input class="form-control" id="quantity" placeholder="10" type="number" min="0" max="1000000"
-                  step="1" v-model.number="product_quantity" required>
-              </div>
-            </div>
-            <div class="form-group row">
-              <label for="image" class="col-sm-3 col-form-label">Image</label>
-              <div class="col-sm-9">
-                <select class="form-control" id="image" v-model="product_image">
-                  <option value="">No image</option>
-                  <option v-for="img in imageOptions" :key="img.value" :value="img.value">{{ img.label }}</option>
-                </select>
-              </div>
-            </div>
-            <div class="form-group row">
-              <label for="category" class="col-sm-3 col-form-label">Category</label>
-              <div class="col-sm-9">
-                <select class="form-control" id="category" v-model="product_category_id" required>
-                  <option disabled value="">Select a Category</option>
+              <div class="dk-field">
+                <label for="category">Category</label>
+                <select class="dk-input" id="category" v-model="product_category_id" required>
+                  <option disabled value="">Select a category</option>
                   <option v-for="category in categories" :key="category.id" :value="category.id">
                     {{ category.name }}
                   </option>
                 </select>
               </div>
-            </div>
-            <div class="form-group row mb-0">
-              <div class="col-sm-9 offset-sm-3">
-                <button class="btn btn-primary mr-2" type="submit">{{ product_id ? 'Update' : 'Save' }}</button>
-                <button v-if="product_id" class="btn btn-secondary" type="button" v-on:click="resetForm">Cancel</button>
+              <div class="dk-field">
+                <label for="price">Price</label>
+                <input class="dk-input dk-num" id="price" placeholder="19.99" type="number" min="0" max="1000000"
+                  step="0.01" v-model.number="product_price" required>
+              </div>
+              <div class="dk-field">
+                <label for="quantity">Quantity</label>
+                <input class="dk-input dk-num" id="quantity" placeholder="10" type="number" min="0" max="1000000"
+                  step="1" v-model.number="product_quantity" required>
+              </div>
+              <div class="dk-field">
+                <label for="image">Image</label>
+                <select class="dk-input" id="image" v-model="product_image">
+                  <option value="">No image</option>
+                  <option v-for="img in imageOptions" :key="img.value" :value="img.value">{{ img.label }}</option>
+                </select>
+              </div>
+              <div class="dk-field">
+                <label for="description">Description</label>
+                <input class="dk-input" id="description" placeholder="Short description" maxlength="255"
+                  type="text" v-model="product_description">
               </div>
             </div>
-          </div>
-        </div>
-      </form>
-
-      <div class="row align-items-center mb-3">
-        <div class="col-12 col-md-6 mb-2 mb-md-0">
-          <h2 class="h4 mb-0">Products Catalog</h2>
-        </div>
-        <div class="col-12 col-md-6">
-          <select class="form-control" aria-label="Filter by category" v-model="category_filter">
-            <option value="">All Categories</option>
-            <option v-for="category in categories" :key="category.id" :value="category.id">
-              {{ category.name }}
-            </option>
-          </select>
+            <div class="ph-form-actions">
+              <button class="dk-btn dk-btn--primary" type="submit">{{ product_id ? 'Update' : 'Save' }}</button>
+              <button v-if="product_id" class="dk-btn" type="button" v-on:click="resetForm">Cancel</button>
+            </div>
+          </form>
         </div>
       </div>
 
-      <div v-if="filteredProducts.length === 0" class="alert alert-light border text-center">
+      <div class="ph-toolbar">
+        <form v-on:submit.prevent>
+          <input class="dk-input" type="search" v-model="searchQuery"
+            placeholder="Search products" aria-label="Search products">
+        </form>
+        <select class="dk-input" aria-label="Filter by category" v-model="category_filter">
+          <option value="">All categories</option>
+          <option v-for="category in categories" :key="category.id" :value="category.id">
+            {{ category.name }}
+          </option>
+        </select>
+      </div>
+
+      <div v-if="filteredProducts.length === 0" class="dk-panel ph-empty">
         No products match the current filter.
       </div>
 
-      <div class="row">
-        <div class="col-12 col-sm-6 col-lg-4 mb-4" v-for="product in filteredProducts" :key="product.id">
-          <div class="card h-100 shadow-sm">
-            <img :src="product.image || '/img/general.svg'" class="card-img-top" :alt="product.name"
-              style="height: 140px; object-fit: cover;">
-            <div class="card-body d-flex flex-column">
-              <div class="d-flex justify-content-between align-items-start mb-2">
-                <h3 class="h6 card-title mb-0 font-weight-bold">{{ product.name }}</h3>
-                <span v-if="product.seed" class="badge badge-info ml-2">demo</span>
-              </div>
-              <p class="card-text text-muted small flex-grow-1">{{ product.description }}</p>
-              <ul class="list-unstyled small mb-3">
-                <li><strong>Price:</strong> ${{ formatPrice(product.price) }}</li>
-                <li><strong>Quantity:</strong> {{ product.quantity }}</li>
-                <li><strong>Category:</strong> {{ product.category ? product.category.name : '' }}</li>
-              </ul>
-              <div class="d-flex">
-                <button class="btn btn-outline-primary btn-sm flex-fill mr-2" type="button"
-                  :disabled="product.seed" v-on:click="editProduct(product)">Edit</button>
-                <button class="btn btn-outline-danger btn-sm flex-fill" type="button"
-                  :disabled="product.seed" v-on:click="deleteProduct(product)">Delete</button>
-              </div>
+      <div class="ph-product-grid">
+        <article class="dk-panel ph-product-card" v-for="product in filteredProducts" :key="product.id">
+          <div class="ph-product-media">
+            <img :src="product.image || '/img/general.svg'" class="ph-product-img" :alt="product.name">
+          </div>
+          <div class="ph-product-body">
+            <div class="ph-product-top">
+              <h2 class="ph-product-name">{{ product.name }}</h2>
+              <span v-if="product.seed" class="badge badge-info">demo</span>
+            </div>
+            <p class="ph-product-desc">{{ product.description }}</p>
+            <dl class="ph-product-meta">
+              <dt>Price</dt>
+              <dd class="dk-num">${{ formatPrice(product.price) }}</dd>
+              <dt>Quantity</dt>
+              <dd class="dk-num">{{ product.quantity }}</dd>
+              <dt>Category</dt>
+              <dd>{{ product.category ? product.category.name : '' }}</dd>
+            </dl>
+            <div class="ph-card-actions">
+              <button class="dk-btn dk-btn--ghost dk-btn--sm" type="button"
+                :disabled="product.seed" v-on:click="editProduct(product)">Edit</button>
+              <button class="dk-btn dk-btn--ghost-danger dk-btn--sm" type="button"
+                :disabled="product.seed" v-on:click="deleteProduct(product)">Delete</button>
             </div>
           </div>
-        </div>
+        </article>
       </div>
     </main>
 
@@ -176,7 +168,7 @@
       <div class="modal-dialog" role="document">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title" id="SignOffLabel">Sign Out</h5>
+            <h5 class="modal-title" id="SignOffLabel">Sign out</h5>
             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
               <span aria-hidden="true">&times;</span>
             </button>
@@ -190,6 +182,8 @@
       </div>
     </div>
   </div>
+
+  <footer class="dk-footer"><div class="dk-wrap">ProductHub by <a href="https://github.com/benedetto597">Edgar Benedetto</a>. <a href="https://github.com/benedetto597/SpringBoot-ProductByDepartment">Source on GitHub</a>.</div></footer>
 
   <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/axios@1.7.7/dist/axios.min.js"></script>
