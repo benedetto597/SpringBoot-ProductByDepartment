@@ -39,6 +39,14 @@ class ApiBehaviourTest extends ApiTestSupport {
     }
 
     @Test
+    void missingResourcesAndWrongMethodsAreClientErrors() {
+        String cookie = guest();
+        assertEquals(404, get("/css/nope.css", null).statusCode());
+        assertEquals(404, get("/api/auth/nope", cookie).statusCode());
+        assertEquals(405, put("/api/auth/product/getAllProducts", cookie, null).statusCode());
+    }
+
+    @Test
     void sessionCookieIsHardened() {
         String header = post("/api/auth/guest", null, null).headers().firstValue("set-cookie").orElseThrow();
         assertTrue(header.contains("HttpOnly"), header);
