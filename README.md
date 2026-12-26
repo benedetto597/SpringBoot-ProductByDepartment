@@ -1,13 +1,16 @@
 # ProductHub — Spring Boot Products by Department
 
+[![CI](https://github.com/benedetto597/SpringBoot-ProductByDepartment/actions/workflows/ci.yml/badge.svg)](https://github.com/benedetto597/SpringBoot-ProductByDepartment/actions/workflows/ci.yml)
 ![Java](https://img.shields.io/badge/Java-17-orange)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-2.7.18-6DB33F)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2-6DB33F)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1)
 ![Vue.js](https://img.shields.io/badge/Vue.js-2.7.16-4FC08D)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://producthub-demo.onrender.com)
 
 🔗 **Live demo:** https://producthub-demo.onrender.com
+
+> ⏳ The demo runs on a free instance that sleeps after 15 minutes without traffic. The first visit can take up to two minutes while Render shows its loading page; later requests are fast.
 
 ![ProductHub products page with sample data](docs/assets/demo.jpg)
 
@@ -16,7 +19,7 @@
 ## History
 
 - **June 2022:** Built individually as a technical assessment to demonstrate layered Java backend architecture, relational modeling, BCrypt/JWT authentication, and AJAX CRUD views. Originally targeted Java 8, MySQL 5.7, and Heroku.
-- **2026:** Hardened and modernized into a safe, container-first public demo: upgraded to Java 17 and Spring Boot 2.7.18, migrated from MySQL to PostgreSQL, upgraded JJWT to 0.11.5, enforced route-level and role-based security, added DTO validation, synthetic demo seeding with read-only protection and TTL cleanup, and packaged into a multi-stage Docker image tuned for 512 MB RAM containers.
+- **2026:** Hardened and modernized into a safe, container-first public demo: upgraded to Java 17 and Spring Boot 2.7.18, migrated from MySQL to PostgreSQL, upgraded JJWT to 0.11.5, enforced route-level and role-based security, added DTO validation, synthetic demo seeding with read-only protection and TTL cleanup, and packaged into a multi-stage Docker image tuned for 512 MB RAM containers. Later moved to Spring Boot 4.2 (Spring Security 7) and JJWT 0.13, switched prices to exact decimals, replaced `ddl-auto` with Flyway migrations and added per-role API tests with CI.
 
 ## Architecture
 
@@ -35,7 +38,7 @@ flowchart LR
 ### Data model
 
 - `category` (`id`, `name`, `description`, `seed`, `created_at`)
-- `product` (`id`, `name`, `description`, `price`, `quantity`, `image`, `category_id`, `seed`, `created_at`)
+- `product` (`id`, `name`, `description`, `price` as `numeric(12,2)`, `quantity`, `image`, `category_id`, `seed`, `created_at`)
 - `app_user` (`id`, `username`, `name`, `last_name`, `email`, `password`, `seed`, `created_at`)
 - `role` (`id`, `name`)
 - `user_roles` (`user_id`, `role_id`)
@@ -106,6 +109,20 @@ All runtime settings are supplied via environment variables:
 
 3. Open `http://localhost:8080/` in your browser. Click **Probar demo como invitado** to explore immediately, or register a standard account at `/register`.
 
+## Database migrations
+
+Flyway applies `src/main/resources/db/migration` at startup and Hibernate only validates the result (`ddl-auto=validate`). A database created by the earlier `ddl-auto=update` release is baselined at version 1 and only receives the later migrations, keeping its rows. Take a backup (on Neon, create a branch) before the first deploy that migrates an existing database.
+
+## Tests
+
+Only Docker is required. The script starts a throwaway PostgreSQL and runs `mvn verify` inside a Maven container:
+
+```bash
+scripts/test.sh
+```
+
+The API tests try every data-changing route as anonymous, guest and admin, and check seed protection, cookie flags, exact prices and the upgrade of a database created by the previous release. CI runs the same suite and only then builds the Docker image.
+
 ## Deploying on Render (Docker) + Neon (PostgreSQL)
 
 1. **Create a Neon PostgreSQL database** and copy its connection string (`postgresql://user:pass@host/neondb?sslmode=require&channel_binding=require`). The app parses this URI directly via `DATABASE_URL`.
@@ -121,9 +138,8 @@ Render automatically injects `PORT`, which Spring Boot binds via `server.port=${
 
 ## Limitations
 
-- **Shared public demo state:** In `DEMO_MODE`, visitor-created categories and products are visible to all signed-in visitors and purged automatically after `DEMO_TTL_HOURS`. Do not enter real personal or sensitive data.
+- **Shared public demo state:** In `DEMO_MODE`, seed rows are read-only for everyone (`403`), so visitors cannot empty the demo. Visitor-created categories and products are shared (any signed-in visitor can edit or delete them) and purged automatically after `DEMO_TTL_HOURS`. Do not enter real personal or sensitive data.
 - **No self-service admin promotion:** `/api/auth/signup` and `/api/auth/guest` always assign `ROLE_USER`. Granting `ROLE_ADMIN` requires updating `user_roles` directly in PostgreSQL.
-- **Schema management:** Hibernate `ddl-auto=update` is used for simplicity instead of Flyway/Liquibase migrations.
 - **Single-instance memory profile:** Configured for low-memory environments (512 MB RAM, Serial GC, 5 DB connections), not high-concurrency production workloads.
 - **Ephemeral JWT key fallback:** If `JWT_SECRET` is omitted, restarting the container invalidates existing browser sessions.
 
