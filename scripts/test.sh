@@ -18,7 +18,7 @@ trap cleanup EXIT
 docker network create "$net" >/dev/null
 docker run -d --name "$db" --network "$net" --network-alias db \
   -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_DB=products \
-  --tmpfs /var/lib/postgresql/data postgres:17-alpine >/dev/null
+  --tmpfs /var/lib/postgresql postgres:18-alpine >/dev/null
 
 [ "$#" -gt 0 ] || set -- verify
 docker run --rm --network "$net" -v "$src:/src:ro" -v producthub-m2:/root/.m2 \
