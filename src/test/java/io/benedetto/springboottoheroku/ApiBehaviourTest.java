@@ -47,6 +47,23 @@ class ApiBehaviourTest extends ApiTestSupport {
     }
 
     @Test
+    void demoCleanupKeepsPromotedAdmins() {
+        String newest = "select max(id) from app_user";
+        admin();
+        int adminId = jdbc.queryForObject(newest, Integer.class);
+        guest();
+        int visitorId = jdbc.queryForObject(newest, Integer.class);
+        jdbc.update("update app_user set created_at = now() - interval '48 hours' where id in (?, ?)",
+            adminId, visitorId);
+
+        guest();
+
+        String exists = "select count(*) from app_user where id = ?";
+        assertEquals(0, jdbc.queryForObject(exists, Integer.class, visitorId));
+        assertEquals(1, jdbc.queryForObject(exists, Integer.class, adminId));
+    }
+
+    @Test
     void sessionCookieIsHardened() {
         String header = post("/api/auth/guest", null, null).headers().firstValue("set-cookie").orElseThrow();
         assertTrue(header.contains("HttpOnly"), header);

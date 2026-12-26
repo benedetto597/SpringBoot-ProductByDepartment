@@ -139,7 +139,7 @@ Render automatically injects `PORT`, which Spring Boot binds via `server.port=${
 ## Limitations
 
 - **Shared public demo state:** In `DEMO_MODE`, seed rows are read-only for everyone (`403`), so visitors cannot empty the demo. Visitor-created categories and products are shared (any signed-in visitor can edit or delete them) and purged automatically after `DEMO_TTL_HOURS`. Do not enter real personal or sensitive data.
-- **No self-service admin promotion:** `/api/auth/signup` and `/api/auth/guest` always assign `ROLE_USER`. Granting `ROLE_ADMIN` requires updating `user_roles` directly in PostgreSQL.
+- **No self-service admin promotion:** `/api/auth/signup` and `/api/auth/guest` always assign `ROLE_USER`. Granting `ROLE_ADMIN` requires updating `user_roles` directly in PostgreSQL; the demo cleanup keeps those accounts.
 - **Single-instance memory profile:** Configured for low-memory environments (512 MB RAM, Serial GC, 5 DB connections), not high-concurrency production workloads.
 - **Ephemeral JWT key fallback:** If `JWT_SECRET` is omitted, restarting the container invalidates existing browser sessions.
 
