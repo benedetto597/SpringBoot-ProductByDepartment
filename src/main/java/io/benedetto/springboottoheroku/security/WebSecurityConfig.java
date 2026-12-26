@@ -1,17 +1,16 @@
 package io.benedetto.springboottoheroku.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.benedetto.springboottoheroku.security.jwt.AuthEntryPointJwt;
 import io.benedetto.springboottoheroku.security.jwt.AuthTokenFilter;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.Map;
-import javax.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
-import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -20,10 +19,11 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import tools.jackson.databind.ObjectMapper;
 
 @Configuration
 @EnableWebSecurity
-@EnableGlobalMethodSecurity(prePostEnabled = true)
+@EnableMethodSecurity
 public class WebSecurityConfig {
 
     private final AuthEntryPointJwt unauthorizedHandler;
@@ -61,22 +61,20 @@ public class WebSecurityConfig {
 
     @Bean
     protected SecurityFilterChain configure(HttpSecurity http) throws Exception {
-        http.csrf().disable()
-            .exceptionHandling()
+        http.csrf(csrf -> csrf.disable())
+            .exceptionHandling(exception -> exception
                 .authenticationEntryPoint(unauthorizedHandler)
-                .accessDeniedHandler(accessDeniedHandler())
-            .and()
-            .sessionManagement()
-                .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-            .and()
-            .authorizeRequests()
-                .antMatchers(HttpMethod.GET, "/", "/register", "/img/**", "/css/**", "/js/**", "/favicon.ico").permitAll()
-                .antMatchers("/error").permitAll()
-                .antMatchers(HttpMethod.POST, "/api/auth/signin", "/api/auth/signup", "/api/auth/signout", "/api/auth/guest").permitAll()
-                .antMatchers(HttpMethod.GET, "/api/auth/products", "/api/auth/categories", "/api/auth/users").authenticated()
-                .antMatchers("/api/auth/user/**").hasRole("ADMIN")
-                .antMatchers("/api/auth/product/**", "/api/auth/category/**").authenticated()
-                .anyRequest().authenticated();
+                .accessDeniedHandler(accessDeniedHandler()))
+            .sessionManagement(session -> session
+                .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers(HttpMethod.GET, "/", "/register", "/img/**", "/css/**", "/js/**", "/favicon.ico").permitAll()
+                .requestMatchers("/error").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/auth/signin", "/api/auth/signup", "/api/auth/signout", "/api/auth/guest").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/auth/products", "/api/auth/categories", "/api/auth/users").authenticated()
+                .requestMatchers("/api/auth/user/**").hasRole("ADMIN")
+                .requestMatchers("/api/auth/product/**", "/api/auth/category/**").authenticated()
+                .anyRequest().authenticated());
 
         http.addFilterBefore(authenticationJwtTokenFilter(), UsernamePasswordAuthenticationFilter.class);
         return http.build();

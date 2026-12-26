@@ -1,7 +1,8 @@
 package io.benedetto.springboottoheroku.model;
 
+import jakarta.persistence.*;
+import java.math.BigDecimal;
 import java.time.Instant;
-import javax.persistence.*;
 
 @Entity
 @Table(name = "product")
@@ -16,8 +17,8 @@ public class Product {
     @Column(length = 255)
     private String description;
 
-    @Column(nullable = false)
-    private double price;
+    @Column(nullable = false, precision = 12, scale = 2)
+    private BigDecimal price;
 
     @Column(nullable = false)
     private int quantity;
@@ -38,11 +39,11 @@ public class Product {
     public Product() {
     }
 
-    public Product(String name, String description, double price, int quantity, String image, Category category) {
+    public Product(String name, String description, BigDecimal price, int quantity, String image, Category category) {
         this(name, description, price, quantity, image, category, false);
     }
 
-    public Product(String name, String description, double price, int quantity, String image,
+    public Product(String name, String description, BigDecimal price, int quantity, String image,
             Category category, boolean seed) {
         this.name = name;
         this.description = description;
@@ -85,11 +86,11 @@ public class Product {
         this.description = description;
     }
 
-    public double getPrice() {
+    public BigDecimal getPrice() {
         return price;
     }
 
-    public void setPrice(double price) {
+    public void setPrice(BigDecimal price) {
         this.price = price;
     }
 

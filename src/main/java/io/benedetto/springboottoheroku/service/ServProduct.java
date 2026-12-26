@@ -31,7 +31,6 @@ public class ServProduct {
 
     @Transactional
     public Product createProduct(ProductRequest request) {
-        validatePriceFinite(request.getPrice());
         demoMaintenanceService.purgeExpiredIfDemoMode();
         if (demoProperties.isDemoMode() && repoProduct.countBySeedFalse() >= demoProperties.getMaxDemoRows()) {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS,
@@ -64,7 +63,6 @@ public class ServProduct {
 
     @Transactional
     public Product updateProduct(int id, ProductRequest request) {
-        validatePriceFinite(request.getPrice());
         Product existing = repoProduct.findById(id)
             .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Product not found"));
         if (existing.isSeed()) {
@@ -96,11 +94,5 @@ public class ServProduct {
         }
         return repoCategory.findById(categoryId)
             .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "Category does not exist"));
-    }
-
-    private void validatePriceFinite(Double price) {
-        if (price == null || !Double.isFinite(price)) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Price must be a valid number");
-        }
     }
 }

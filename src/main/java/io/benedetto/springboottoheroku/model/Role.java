@@ -1,6 +1,6 @@
 package io.benedetto.springboottoheroku.model;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 @Entity
 @Table(name = "role")
