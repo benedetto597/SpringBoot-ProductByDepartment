@@ -5,16 +5,15 @@ import io.benedetto.springboottoheroku.security.UserDetailImpl;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.MalformedJwtException;
-import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.UnsupportedJwtException;
 import io.jsonwebtoken.security.Keys;
 import io.jsonwebtoken.security.SecurityException;
+import jakarta.annotation.PostConstruct;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
-import javax.annotation.PostConstruct;
 import javax.crypto.SecretKey;
-import javax.servlet.http.Cookie;
-import javax.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -47,7 +46,7 @@ public class JwtUtils {
     public void init() {
         byte[] keyBytes = jwtSecret == null ? new byte[0] : jwtSecret.trim().getBytes(StandardCharsets.UTF_8);
         if (keyBytes.length < MIN_SECRET_BYTES) {
-            this.signingKey = Keys.secretKeyFor(SignatureAlgorithm.HS512);
+            this.signingKey = Jwts.SIG.HS512.key().build();
             logger.warn("JWT_SECRET is missing or shorter than 64 bytes; generated a random ephemeral HS512 key for this startup.");
         } else {
             this.signingKey = Keys.hmacShaKeyFor(keyBytes);
@@ -81,17 +80,17 @@ public class JwtUtils {
     }
 
     public String getUserNameFromJwtToken(String token) {
-        return Jwts.parserBuilder()
-            .setSigningKey(signingKey)
+        return Jwts.parser()
+            .verifyWith(signingKey)
             .build()
-            .parseClaimsJws(token)
-            .getBody()
+            .parseSignedClaims(token)
+            .getPayload()
             .getSubject();
     }
 
     public boolean validateJwtToken(String authToken) {
         try {
-            Jwts.parserBuilder().setSigningKey(signingKey).build().parseClaimsJws(authToken);
+            Jwts.parser().verifyWith(signingKey).build().parseSignedClaims(authToken);
             return true;
         } catch (SecurityException e) {
             logger.debug("Invalid JWT signature");
@@ -110,10 +109,10 @@ public class JwtUtils {
     public String generateTokenFromUsername(String username) {
         Date now = new Date();
         return Jwts.builder()
-            .setSubject(username)
-            .setIssuedAt(now)
-            .setExpiration(new Date(now.getTime() + jwtExpirationMs))
-            .signWith(signingKey, SignatureAlgorithm.HS512)
+            .subject(username)
+            .issuedAt(now)
+            .expiration(new Date(now.getTime() + jwtExpirationMs))
+            .signWith(signingKey, Jwts.SIG.HS512)
             .compact();
     }
 }

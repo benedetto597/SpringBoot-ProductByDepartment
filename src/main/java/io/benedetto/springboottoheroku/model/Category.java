@@ -1,7 +1,7 @@
 package io.benedetto.springboottoheroku.model;
 
 import java.time.Instant;
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 @Entity
 @Table(name = "category")

@@ -1,14 +1,16 @@
 package io.benedetto.springboottoheroku.controller.dto;
 
-import javax.validation.Valid;
-import javax.validation.constraints.DecimalMax;
-import javax.validation.constraints.DecimalMin;
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Pattern;
-import javax.validation.constraints.Size;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+import java.math.BigDecimal;
 
 public class ProductRequest {
 
@@ -20,9 +22,10 @@ public class ProductRequest {
     private String description;
 
     @NotNull(message = "Price is required")
-    @DecimalMin(value = "0.0", inclusive = true, message = "Price must be >= 0")
-    @DecimalMax(value = "1000000.0", inclusive = true, message = "Price must be <= 1000000")
-    private Double price;
+    @DecimalMin(value = "0.00", inclusive = true, message = "Price must be >= 0")
+    @DecimalMax(value = "1000000.00", inclusive = true, message = "Price must be <= 1000000")
+    @Digits(integer = 7, fraction = 2, message = "Price must have at most 2 decimals")
+    private BigDecimal price;
 
     @NotNull(message = "Quantity is required")
     @Min(value = 0, message = "Quantity must be >= 0")
@@ -65,11 +68,11 @@ public class ProductRequest {
         this.description = description;
     }
 
-    public Double getPrice() {
+    public BigDecimal getPrice() {
         return price;
     }
 
-    public void setPrice(Double price) {
+    public void setPrice(BigDecimal price) {
         this.price = price;
     }
 
