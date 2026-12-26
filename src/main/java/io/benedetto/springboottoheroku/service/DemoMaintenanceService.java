@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import io.benedetto.springboottoheroku.config.DemoProperties;
+import io.benedetto.springboottoheroku.model.ERole;
 import io.benedetto.springboottoheroku.model.User;
 import io.benedetto.springboottoheroku.repository.RepoCategory;
 import io.benedetto.springboottoheroku.repository.RepoProduct;
@@ -35,7 +36,10 @@ public class DemoMaintenanceService {
         Instant cutoff = Instant.now().minus(demoProperties.getDemoTtlHours(), ChronoUnit.HOURS);
         repoProduct.deleteExpiredVisitorProducts(cutoff);
         repoCategory.deleteExpiredUnusedVisitorCategories(cutoff);
-        List<User> expiredUsers = repoUser.findBySeedFalseAndCreatedAtBefore(cutoff);
+        // Admins are promoted by hand in the database, so they are not throwaway visitor accounts.
+        List<User> expiredUsers = repoUser.findBySeedFalseAndCreatedAtBefore(cutoff).stream()
+            .filter(user -> user.getRoles().stream().noneMatch(role -> role.getName() == ERole.ROLE_ADMIN))
+            .toList();
         if (!expiredUsers.isEmpty()) {
             repoUser.deleteAll(expiredUsers);
             repoUser.flush();
