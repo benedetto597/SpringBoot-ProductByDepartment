@@ -10,7 +10,7 @@
 
 🔗 **Live demo:** https://producthub-demo.onrender.com
 
-> ⏳ The demo runs on a free instance that sleeps after 15 minutes without traffic. The first visit can take up to two minutes while Render shows its loading page; later requests are fast.
+> ⏳ The demo runs on a free instance that sleeps after 15 minutes without traffic. The first visit takes about a minute while Render shows its loading page; later requests are fast.
 
 ![ProductHub products page with sample data](docs/assets/demo.jpg)
 
